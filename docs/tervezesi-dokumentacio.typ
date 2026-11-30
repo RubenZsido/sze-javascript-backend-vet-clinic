@@ -10,6 +10,8 @@ A rendszer dokumentálja a látogatások időpontját, okát, a kezeléseket, a 
 
 Az állatokhoz az orvos tud jegyzetet írni.
 
+
+
 == User story
 
 Felhasználóként szeretnék látogatást foglalni.
@@ -55,3 +57,43 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - Egy felhasználónak több állata lehet.
 - Lemondott időponthoz nem lehet új kezelést rögzíteni.
 - Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
+
+== Architektúra
+
+#figure(
+  image("diagrams/5layersCQRS.png", width: 100%),
+  caption: [Az ötrétegű CQRS architektúra diagramja],
+)
+
+#figure(
+  image("diagrams/5layerswithoutCQRS.drawio.png", width: 100%),
+  caption: [Az ötrétegű CQRS nélküli architektúra diagramja],
+)
+
+Az architektúra rétegei csak a közvetlenül alattuk elhelyezkedő réteggel
+kommunikálnak. Ez csökkenti a rétegek közötti függőséget, ezért például az
+adatbázis cseréje elsősorban az Infrastructure réteget érinti.
+
+== Rétegek és felelősségek
+
+- *API / Controller:* fogadja és validálja a HTTP-kéréseket, meghívja az
+  Application réteget, majd HTTP-válasszá alakítja az eredményt.
+- *Application:* az alkalmazási use case-eket hangolja össze, és eldönti,
+  melyik command vagy query handler hajtsa végre a kérést.
+- *Domain:* az állatorvosi rendelő tiszta üzleti modelljét és szabályait
+  tartalmazza, technikai függőségek nélkül.
+- *Communication:* a rétegek és a külső rendszerek közötti adat-szerződéseket
+  biztosítja DTO-k, mapper-ek és bemeneti modellek segítségével.
+- *Infrastructure:* a konkrét technikai megvalósításért felel, például az
+  adatbázis- és gyorsítótár-kapcsolatért.
+
+== CQRS
+
+A módosító műveletek commandok, például a foglalás, a lemondás és a kezelés
+rögzítése. A csak adatot lekérő műveletek queryk, például a saját időpontok és az állatok lekérdezése; ezeket
+query handlerek kezelik. 
+
+=== Miért nem fogom használni a CQRS-t?
+
+Ebben a rendszerben a command és query oldalt logikailag nem választom szét, mert a commandok és queryk száma nem lesz drasztikusan eltérő és a rendszer mérete ezt nem indokolja.
+
