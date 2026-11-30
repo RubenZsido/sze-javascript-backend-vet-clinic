@@ -26,10 +26,15 @@ Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
 #table(
   columns: 3,
   [*Tábla*], [*Oszlopok*], [*Kapcsolat*],
-  [users], [id, email UK, password_hash, name, phone? role, created_at], [1:N animals],
+  [users], [id, email UK, password_hash, name, phone?, role, created_at], [1:N animals],
   [animals], [id, owner_id FK, name, species, breed, birth_date?, notes?, created_at], [1:N appointments],
   [appointments], [id, animal_id FK, starts_at, reason, status, created_at], [1:N treatments],
   [treatments], [id, appointment_id FK, description, medication?, cost_huf, created_at], [tétel],
+)
+
+#figure(
+  image("images/dbdiagram.svg", width: 100%),
+  caption: [Az adatmodell diagramja],
 )
 
 === Aggregátum
