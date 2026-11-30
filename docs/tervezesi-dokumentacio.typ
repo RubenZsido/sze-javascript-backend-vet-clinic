@@ -1,3 +1,5 @@
+=== Aggregátum
+
 = Állatorvosi rendelő
 
 Rendszerleírás: A Vet Assistant egy kis rendelői háttérrendszer.
@@ -30,7 +32,9 @@ Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
   [treatments], [id, appointment_id FK, description, medication?, cost_huf, created_at], [tétel],
 )
 
-== Jelölés és döntés
+=== Aggregátum
+
+Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekordok együttese. Az aggregátum gyökere az Appointment, ezért a kezeléseket időponton keresztül lehet létrehozni vagy módosítani. Árva kezelés nem maradhat az adatbázisban.
 
 - Az email nem ismétlődhet, így egy címhez egy fiók tartozik.
 - Az állat a gazdához, az időpont az állathoz, a kezelés az időponthoz kötött, árva sor nem marad.
@@ -38,3 +42,11 @@ Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
 - role: user vagy admin. Regisztrálni csak user tud.
 - species: dog, cat, other. 
 - status: booked, done, cancelled.
+
+== Üzleti szabályok
+
+- Nem lehet kettő foglalás, ugyanazon az időpontban.
+- Nem lehet foglalni egy időpontot, ami már foglalt.
+- Egy felhasználónak több állata lehet.
+- Lemondott időponthoz nem lehet új kezelést rögzíteni.
+- Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
