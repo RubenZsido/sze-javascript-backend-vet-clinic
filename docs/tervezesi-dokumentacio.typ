@@ -1,12 +1,25 @@
 = Állatorvosi rendelő
 
-A gazda felveszi az állatot és foglal, az admin kezelést ír az időponthoz.
+Rendszerleírás: A Vet Assistant egy kis rendelői háttérrendszer.
 
-Minimum követelmények minden témánál: 4 entitás (több nem kell); legalább egy 1:N kapcsolat; egy aggregátum gyökérentitással (pl. Rendelés + tételei); két szerepkör( user , admin ). N:M kapcsolat opcionális.  
+A gazda és az állatorvos telefonos időpont egyeztetését, és a kezelések lassú és papíros rögzítését digitális, modern rendszer helyettesíti.
 
-== Adatmodell
+A rendszer dokumentálja a látogatások időpontját, okát, a kezeléseket, a használt gyógyszereket, és a költségeket.
 
-Négy tábla. Aggregátum: időpont + kezelései.
+Az állatokhoz az orvos tud jegyzetet írni.
+
+== User story
+
+Felhasználóként szeretnék látogatást foglalni.
+Felhasználóként szeretnék egy állatomat regisztrálni.
+Felhasználóként le szeretném kérdezni mikorra van lefoglalt időpontom az állatomhoz.
+Felhasználóként szeretném lemondani a látogatást.
+Adminként szeretnék kezelést rögzíteni egy időponthoz
+
+
+== Entitások
+
+Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
 
 #table(
   columns: 3,
