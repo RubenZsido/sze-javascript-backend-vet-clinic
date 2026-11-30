@@ -1,6 +1,8 @@
-=== Aggregátum
-
 = Állatorvosi rendelő
+
+== 1. feladat – Követelmények és domain modell
+
+=== Követelmények és rendszerleírás
 
 Rendszerleírás: A Vet Assistant egy kis rendelői háttérrendszer.
 
@@ -12,7 +14,7 @@ Az állatokhoz az orvos tud jegyzetet írni.
 
 
 
-== User story
+=== User story
 
 Felhasználóként szeretnék látogatást foglalni.
 Felhasználóként szeretnék egy állatomat regisztrálni.
@@ -21,7 +23,7 @@ Felhasználóként szeretném lemondani a látogatást.
 Adminként szeretnék kezelést rögzíteni egy időponthoz
 
 
-== Entitások
+=== Entitások
 
 Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
 
@@ -50,7 +52,7 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - species: dog, cat, other. 
 - status: booked, done, cancelled.
 
-== Üzleti szabályok
+=== Üzleti szabályok
 
 - Nem lehet kettő foglalás, ugyanazon az időpontban.
 - Nem lehet foglalni egy időpontot, ami már foglalt.
@@ -58,7 +60,11 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - Lemondott időponthoz nem lehet új kezelést rögzíteni.
 - Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
 
-== Architektúra
+#pagebreak()
+
+== 2. feladat – Architektúra-terv
+
+=== Architektúra
 
 #figure(
   image("diagrams/5layersCQRS.png", width: 100%),
@@ -74,7 +80,7 @@ Az architektúra rétegei csak a közvetlenül alattuk elhelyezkedő réteggel
 kommunikálnak. Ez csökkenti a rétegek közötti függőséget, ezért például az
 adatbázis cseréje elsősorban az Infrastructure réteget érinti.
 
-== Rétegek és felelősségek
+=== Rétegek és felelősségek
 
 - *API / Controller:* fogadja és validálja a HTTP-kéréseket, meghívja az
   Application réteget, majd HTTP-válasszá alakítja az eredményt.
@@ -87,13 +93,13 @@ adatbázis cseréje elsősorban az Infrastructure réteget érinti.
 - *Infrastructure:* a konkrét technikai megvalósításért felel, például az
   adatbázis- és gyorsítótár-kapcsolatért.
 
-== CQRS
+=== CQRS
 
 A módosító műveletek commandok, például a foglalás, a lemondás és a kezelés
 rögzítése. A csak adatot lekérő műveletek queryk, például a saját időpontok és az állatok lekérdezése; ezeket
 query handlerek kezelik. 
 
-=== Miért nem fogom használni a CQRS-t?
+==== Miért nem fogom használni a CQRS-t?
 
 Ebben a rendszerben a command és query oldalt logikailag nem választom szét, mert a commandok és queryk száma nem lesz drasztikusan eltérő és a rendszer mérete ezt nem indokolja.
 
