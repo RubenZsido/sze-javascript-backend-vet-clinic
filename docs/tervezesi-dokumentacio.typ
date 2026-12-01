@@ -82,8 +82,8 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - Csak jövőbeli időpontra lehet foglalni vagy átütemezni.
 - Új állat active státusszal jön létre, és csak active állathoz lehet időpontot foglalni.
 - Ha az állat inactive vagy deceased lesz, a kezelés nélküli booked időpontjai automatikusan cancelled állapotba kerülnek.
-- Átütemezni és lemondani csak booked állapotú, kezelés nélküli időpontot lehet.
-- Kezelést rögzíteni, javítani vagy törölni csak booked állapotú időponthoz lehet.
+- Átütemezni és lemondani csak booked állapotú, kezelés nélküli időpontot lehet; user csak jövőbeli időpontot mondhat le.
+- Kezelést rögzíteni, javítani vagy törölni csak booked állapotú, már elkezdődött időponthoz lehet.
 - Lezárni (done) csak legalább egy kezeléssel rendelkező booked időpontot lehet.
 
 #pagebreak()
@@ -176,14 +176,13 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
 #endpoints(
   [POST], [/auth/register], [public], [regisztráció user szerepkörrel],
   [POST], [/auth/login], [public], [bejelentkezés, token kiadása],
-  [GET], [/auth/me], [user, admin], [saját profil],
 )
 
 ==== User végpontok
 
 #endpoints(
+  [GET], [/users/me], [user, admin], [saját profil],
   [PATCH], [/users/me], [user, admin], [saját név és telefon módosítása],
-  [GET], [/users], [admin], [felhasználók listája],
   [GET], [/users/:id], [admin], [gazda adatai, elérhetősége],
 )
 
@@ -193,9 +192,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [POST], [/animals], [user], [állat regisztrálása],
   [GET], [/animals], [user, admin], [user: saját állatai, admin: összes],
   [GET], [/animals/:id], [user, admin], [állat adatai],
-  [PATCH], [/animals/:id], [user], [név, faj, fajta, születési dátum módosítása],
-  [PATCH], [/animals/:id/clinical], [admin], [orvosi jegyzet és státusz módosítása],
-  [GET], [/animals/:id/appointments], [user, admin], [állat időpontjai és kezelési előzményei],
+  [PATCH], [/animals/:id], [user, admin], [user: alapadatok, admin: jegyzet és státusz],
 )
 
 ==== Appointment végpontok
@@ -203,7 +200,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
 #endpoints(
   [GET], [/slots?date=YYYY-MM-DD], [user, admin], [adott nap szabad időpontjai],
   [POST], [/appointments], [user, admin], [foglalás; user csak saját állatára],
-  [GET], [/appointments?from&to&status], [user, admin], [user: saját időpontjai, admin: összes],
+  [GET], [/appointments?animalId&from&to&status], [user, admin], [user: saját időpontjai, admin: összes; animalId-vel egy állat előzményei],
   [GET], [/appointments/:id], [user, admin], [időpont a kezelésekkel és összköltséggel],
   [PATCH], [/appointments/:id], [user, admin], [átütemezés (startsAt, reason)],
   [POST], [/appointments/:id/cancel], [user, admin], [lemondás],
@@ -218,6 +215,8 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [DELETE], [/appointments/:id/treatments/:treatmentId], [admin], [elírt kezelés törlése],
 )
 
+A treatment végpontok a frissített AppointmentDto-t adják vissza, mivel az összköltség változik.
+
 ==== Módosítás és törlés indoklása
 
 #table(
@@ -225,7 +224,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [*Tábla*], [*Módosítás*], [*Törlés*],
   [users], [Név és telefon módosítható. Email, role és created_at nem; role-t csak a seed állít.], [Nem törölhető, mert a kórtörténet hozzá kötődik.],
   [animals], [Alapadatok a gazdának, jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [Nem törölhető, az orvosi előzményeket meg kell őrizni; helyette inactive vagy deceased státusz.],
-  [appointments], [Átütemezés csak booked állapotban, kezelés nélkül. Állapotot csak a cancel és complete vált.], [Fizikai törlés nincs, helyette lemondás.],
+  [appointments], [Átütemezés csak booked állapotban, kezelés nélkül. Állapotot csak a cancel és complete végpont, illetve az állat inaktiválása vált.], [Fizikai törlés nincs, helyette lemondás.],
   [treatments], [Elírás javítható, amíg az időpont booked.], [Törölhető, amíg az időpont booked; a done lezárja a számlát.],
 )
 
@@ -247,7 +246,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   columns: 3,
   [*DTO*], [*Mezők*], [*Használat*],
   [UserUpdateDto], [name?, phone?], [PATCH /users/me],
-  [UserDto], [id, email, name, phone, role, createdAt], [GET /auth/me, GET /users, GET /users/:id és AuthResponseDto],
+  [UserDto], [id, email, name, phone, role, createdAt], [GET /users/me, GET /users/:id és AuthResponseDto],
 )
 
 ==== Animal DTO-k
@@ -256,8 +255,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   columns: 3,
   [*DTO*], [*Mezők*], [*Használat*],
   [AnimalCreateDto], [name, species, breed?, birthDate?], [POST /animals],
-  [AnimalUpdateDto], [name?, species?, breed?, birthDate?], [PATCH /animals/:id],
-  [AnimalClinicalDto], [notes?, status?], [PATCH /animals/:id/clinical],
+  [AnimalUpdateDto], [name?, species?, breed?, birthDate? (user); notes?, status? (admin)], [PATCH /animals/:id],
   [AnimalDto], [id, ownerId, name, species, breed, birthDate, notes, status, createdAt], [GET /animals és GET /animals/:id],
 )
 
@@ -268,7 +266,9 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [*DTO*], [*Mezők*], [*Használat*],
   [AppointmentCreateDto], [animalId, startsAt, reason], [POST /appointments],
   [AppointmentUpdateDto], [startsAt?, reason?], [PATCH /appointments/:id],
-  [AppointmentDto], [id, animalId, startsAt, reason, status, treatments, totalCostHuf, createdAt], [GET /appointments, GET /appointments/:id, GET /animals/:id/appointments],
+  [AppointmentQueryDto], [animalId?, from?, to?, status?], [GET /appointments query paraméterei],
+  [SlotDto], [startsAt], [GET /slots válasza (lista)],
+  [AppointmentDto], [id, animalId, startsAt, reason, status, treatments: TreatmentDto[], totalCostHuf, createdAt], [minden appointment és treatment végpont válasza],
 )
 
 ==== Treatment DTO-k
@@ -278,7 +278,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [*DTO*], [*Mezők*], [*Használat*],
   [TreatmentCreateDto], [description, medication?, costHuf], [POST /appointments/:id/treatments],
   [TreatmentUpdateDto], [description?, medication?, costHuf?], [PATCH /appointments/:id/treatments/:treatmentId],
-  [TreatmentDto], [id, description, medication, costHuf, createdAt], [kezelés válasz],
+  [TreatmentDto], [id, description, medication, costHuf, createdAt], [AppointmentDto.treatments eleme],
 )
 
 
