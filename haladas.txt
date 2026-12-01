@@ -1,0 +1,19 @@
+2026-12-01
+
+backend
+
+- keszen: TypeScript es Express backend alapkonfiguracio Node 24 celverzioval
+- keszen: Appointment domain szabalyok es 30 perces Europe/Budapest slotok
+- keszen: TypeORM PostgreSQL migracio es Redis/PostgreSQL Testcontainers seged
+
+fejlesztoi folyamat
+
+- keszen: Vitest unit, integration, HTTP es coverage parancsok
+- keszen: TDD workflow es teszthatarok dokumentalasa a README-ben
+- meg nincs kesz: Docker Desktop nelkul az integracios containerek nem indithatok
+
+osszefoglalo
+
+- keszen: TDD alapok es elso appointment domain szelet
+- keszen: PostgreSQL es Redis integracios tesztkornyezet elokeszitve
+- meg nincs kesz: integracios tesztek futtatasa Docker Desktop inditasa szukseges
