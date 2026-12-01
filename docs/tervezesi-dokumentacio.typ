@@ -77,10 +77,9 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 
 === Üzleti szabályok
 
-- Nem lehet kettő foglalás, ugyanazon az időpontban.
-- Nem lehet foglalni egy időpontot, ami már foglalt.
+- A rendelőben egy orvos dolgozik, ezért egy slothoz legfeljebb egy booked időpont tartozhat; a lemondott időpont nem foglalja a slotot (adatbázisban részleges egyedi index: `UNIQUE (starts_at) WHERE status = 'booked'`).
 - Egy felhasználónak több állata lehet.
-- Lemondott időponthoz nem lehet új kezelést rögzíteni.
+- Kezelést rögzíteni, javítani vagy törölni csak booked állapotú időponthoz lehet.
 - Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
 - Átütemezni csak booked állapotú, kezelés nélküli időpontot lehet.
 - A foglalás fix 30 perces slotokban, nyitvatartási időn belül történik.
@@ -113,10 +112,10 @@ adatbázis cseréje elsősorban az Infrastructure réteget érinti.
 
 - *API / Controller:* fogadja és validálja a HTTP-kéréseket, meghívja az
   Application réteget, majd HTTP-válasszá alakítja az eredményt.
-- *Application:* az alkalmazási use case-eket hangolja össze, és eldönti,
-  melyik command vagy query handler hajtsa végre a kérést.
-- *Domain:* az állatorvosi rendelő tiszta üzleti modelljét és szabályait
-  tartalmazza, technikai függőségek nélkül.
+- *Application:* a use case-eket hangolja össze: ellenőrzi a jogosultságot,
+  és meghívja a Domain réteg megfelelő műveletét.
+- *Domain:* az állatorvosi rendelő üzleti modelljét és szabályait tartalmazza;
+  az adatokat az alatta lévő rétegeken keresztül éri el, a HTTP-ről nem tud.
 - *Communication:* a rétegek és a külső rendszerek közötti adat-szerződéseket
   biztosítja DTO-k és mapperek segítségével.
 - *Infrastructure:* a konkrét technikai megvalósításért felel, például az
