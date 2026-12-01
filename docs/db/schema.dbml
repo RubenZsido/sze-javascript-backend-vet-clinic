@@ -1,0 +1,70 @@
+// Vet Assistant schema; render with: npx @softwaretechnik/dbml-renderer -i db/schema.dbml -o images/er-diagram.svg
+
+Enum role {
+  user
+  admin
+}
+
+Enum species {
+  dog
+  cat
+  other
+}
+
+Enum animal_status {
+  active
+  inactive
+  deceased
+}
+
+Enum appointment_status {
+  booked
+  done
+  cancelled
+}
+
+Table users {
+  id serial [pk]
+  email varchar(255) [not null, unique]
+  password_hash varchar(255) [not null]
+  name varchar(120) [not null]
+  phone varchar(40)
+  role role [not null, default: 'user']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table animals {
+  id serial [pk]
+  owner_id integer [not null, ref: > users.id] // ON DELETE RESTRICT
+  name varchar(120) [not null]
+  species species [not null]
+  breed varchar(120)
+  birth_date date
+  notes varchar(2000)
+  status animal_status [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+  indexes { owner_id }
+}
+
+Table appointments {
+  id serial [pk]
+  animal_id integer [not null, ref: > animals.id] // ON DELETE RESTRICT
+  starts_at timestamptz [not null, note: 'UNIQUE WHERE status = booked']
+  reason varchar(500) [not null]
+  status appointment_status [not null, default: 'booked']
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    animal_id
+    starts_at
+  }
+}
+
+Table treatments {
+  id serial [pk]
+  appointment_id integer [not null, ref: > appointments.id] // ON DELETE CASCADE
+  description varchar(500) [not null]
+  medication varchar(200)
+  cost_huf integer [not null, note: 'CHECK >= 0']
+  created_at timestamptz [not null, default: `now()`]
+  indexes { appointment_id }
+}
