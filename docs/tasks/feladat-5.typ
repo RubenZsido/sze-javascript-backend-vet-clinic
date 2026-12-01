@@ -70,6 +70,12 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
 
 A treatment végpontok a frissített AppointmentDto-t adják vissza, mivel az összköltség változik.
 
+==== Breed végpontok
+
+#endpoints(
+  [GET], [/breeds?species=dog|cat&q=], [user, admin], [fajták listája külső API-ból (TheDogAPI / TheCatAPI), Redis cache-elve; külső hiba esetén 502],
+)
+
 ==== Módosítás és törlés indoklása
 
 #table(
