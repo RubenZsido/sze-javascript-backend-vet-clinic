@@ -1,3 +1,6 @@
+// Native Typst sequence diagrams (no external export step)
+#import "@preview/chronos:0.2.1"
+
 = Állatorvosi rendelő
 
 == 1. feladat – Követelmények és domain modell
@@ -147,6 +150,37 @@ src/
 ├── communication/
 └── infrastructure/
 ```
+
+=== Szekvenciadiagram – létrehozó (POST) kérés
+
+Egy foglalás (POST /appointments) útja: middleware → controller → service →
+repository → adatbázis, majd az eredmény AppointmentDto-ként tér vissza.
+
+// Request path goes down the layers, the response returns as a DTO (dashed)
+#figure(
+  // Scaled down with reflow so the six lifelines fit the page width
+  scale(80%, reflow: true, chronos.diagram({
+    import chronos: *
+    _par("C", display-name: "Kliens", shape: "actor")
+    _par("MW", display-name: "Middleware")
+    _par("CT", display-name: "Controller")
+    _par("SV", display-name: "Service")
+    _par("RP", display-name: "Repository")
+    _par("DB", display-name: "Adatbázis", shape: "database")
+
+    _seq("C", "MW", comment: [POST /appointments \ AppointmentCreateDto])
+    _seq("MW", "CT", comment: [JWT + DTO \ validálás OK])
+    _seq("CT", "SV", comment: "create(dto, user)")
+    _note("right", [szabad slot, active állat], pos: "SV")
+    _seq("SV", "RP", comment: "insert(appointment)")
+    _seq("RP", "DB", comment: [INSERT INTO \ appointments])
+    _seq("DB", "RP", comment: "új sor", dashed: true)
+    _seq("RP", "SV", comment: "Appointment entitás", dashed: true)
+    _seq("SV", "CT", comment: [mapper → \ AppointmentDto], dashed: true)
+    _seq("CT", "C", comment: [201 Created \ AppointmentDto], dashed: true)
+  })),
+  caption: [Szekvenciadiagram egy létrehozó (POST) kérésre],
+)
 
 === Végpontok
 
