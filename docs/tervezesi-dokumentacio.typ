@@ -89,9 +89,9 @@ adatbázis cseréje elsősorban az Infrastructure réteget érinti.
 - *Domain:* az állatorvosi rendelő tiszta üzleti modelljét és szabályait
   tartalmazza, technikai függőségek nélkül.
 - *Communication:* a rétegek és a külső rendszerek közötti adat-szerződéseket
-  biztosítja DTO-k, mapper-ek és bemeneti modellek segítségével.
+  biztosítja DTO-k és mapperek segítségével.
 - *Infrastructure:* a konkrét technikai megvalósításért felel, például az
-  adatbázis- és gyorsítótár-kapcsolatért.
+  adatbázis és gyorsítótárért.
 
 === CQRS
 
@@ -103,3 +103,21 @@ query handlerek kezelik.
 
 Ebben a rendszerben a command és query oldalt logikailag nem választom szét, mert a commandok és queryk száma nem lesz drasztikusan eltérő és a rendszer mérete ezt nem indokolja.
 
+#pagebreak()
+
+== 3. feladat – Szoftverterv
+
+=== Mappastruktúra
+
+A projekt TypeScript és Express alapú. A mappák a felelősségek szerint
+választják szét az API-, alkalmazási-, domain-, kommunikációs- és
+infrastruktúra-kódot.
+
+```text
+src/
+├── api/
+├── application/
+├── domain/
+├── communication/
+└── infrastructure/
+```
