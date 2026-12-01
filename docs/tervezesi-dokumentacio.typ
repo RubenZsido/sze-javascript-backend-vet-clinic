@@ -143,3 +143,152 @@ src/
 ├── communication/
 └── infrastructure/
 ```
+
+=== Végpontok
+
+A kezelések az aggregátum gyökerén, az időponton keresztül érhetők el.
+
+// Közös fejléc a végpont-táblázatokhoz
+#let endpoints(..rows) = table(
+  columns: 4,
+  [*Metódus*], [*Útvonal*], [*Jogosultság*], [*Leírás*],
+  ..rows,
+)
+
+==== Jogosultsági jelölések
+
+#table(
+  columns: 2,
+  [*Jelölés*], [*Jelentés*],
+  [public], [token nélkül hívható],
+  [user], [user szerepkörrel hívható; csak a saját adataihoz fér hozzá],
+  [admin], [admin szerepkörrel hívható; minden adathoz hozzáfér],
+)
+
+Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsorolt szerepkör hívhatja a végpontot.
+
+==== Auth végpontok
+
+#endpoints(
+  [POST], [/auth/register], [public], [regisztráció user szerepkörrel],
+  [POST], [/auth/login], [public], [bejelentkezés, token kiadása],
+  [GET], [/auth/me], [user, admin], [saját profil],
+)
+
+==== User végpontok
+
+#endpoints(
+  [PATCH], [/users/me], [user, admin], [saját név és telefon módosítása],
+  [GET], [/users], [admin], [felhasználók listája],
+  [GET], [/users/:id], [admin], [gazda adatai, elérhetősége],
+)
+
+==== Animal végpontok
+
+#endpoints(
+  [POST], [/animals], [user], [állat regisztrálása],
+  [GET], [/animals], [user, admin], [user: saját állatai, admin: összes],
+  [GET], [/animals/:id], [user, admin], [állat adatai],
+  [PATCH], [/animals/:id], [user], [név, faj, fajta, születési dátum módosítása],
+  [PUT], [/animals/:id/notes], [admin], [orvosi jegyzet írása],
+  [PATCH], [/animals/:id/status], [admin], [állat státuszának módosítása],
+  [GET], [/animals/:id/appointments], [user, admin], [állat időpontjai és kezelési előzményei],
+)
+
+==== Appointment végpontok
+
+#endpoints(
+  [GET], [/slots?date=YYYY-MM-DD], [user, admin], [adott nap szabad időpontjai],
+  [POST], [/appointments], [user, admin], [foglalás; user csak saját állatára],
+  [GET], [/appointments?from&to&status], [user, admin], [user: saját időpontjai, admin: összes],
+  [GET], [/appointments/:id], [user, admin], [időpont a kezelésekkel és összköltséggel],
+  [PATCH], [/appointments/:id], [user, admin], [átütemezés (startsAt, reason)],
+  [POST], [/appointments/:id/cancel], [user, admin], [lemondás],
+  [POST], [/appointments/:id/complete], [admin], [látogatás lezárása (done)],
+)
+
+==== Treatment végpontok
+
+#endpoints(
+  [POST], [/appointments/:id/treatments], [admin], [kezelés rögzítése],
+  [PATCH], [/appointments/:id/treatments/:treatmentId], [admin], [kezelés javítása],
+  [DELETE], [/appointments/:id/treatments/:treatmentId], [admin], [elírt kezelés törlése],
+)
+
+==== Módosítás és törlés indoklása
+
+#table(
+  columns: 3,
+  [*Tábla*], [*Módosítás*], [*Törlés*],
+  [users], [Név és telefon módosítható. Email, role és created_at nem; role-t csak a seed állít.], [Nem törölhető, mert a kórtörténet hozzá kötődik.],
+  [animals], [Alapadatok a gazdának, jegyzet csak az adminnak. Jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [Nem törölhető, az orvosi előzményeket meg kell őrizni; helyette inactive vagy deceased státusz.],
+  [appointments], [Átütemezés csak booked állapotban, kezelés nélkül. Állapotot csak a cancel és complete vált.], [Fizikai törlés nincs, helyette lemondás.],
+  [treatments], [Elírás javítható, amíg az időpont booked.], [Törölhető, amíg az időpont booked; a done lezárja a számlát.],
+)
+
+=== DTO-k entitásonként
+
+==== Auth DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [RegisterDto], [email, password, name, phone?], [POST /auth/register],
+  [LoginDto], [email, password], [POST /auth/login],
+  [AuthResponseDto], [accessToken, user], [regisztráció és bejelentkezés válasza],
+)
+
+==== User DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [UserUpdateDto], [name?, phone?], [PATCH /users/me],
+  [UserDto], [id, email, name, phone, role, createdAt], [GET /auth/me, GET /users, GET /users/:id és AuthResponseDto],
+)
+
+==== Animal DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [AnimalCreateDto], [name, species, breed?, birthDate?], [POST /animals],
+  [AnimalUpdateDto], [name?, species?, breed?, birthDate?], [PATCH /animals/:id],
+  [AnimalNotesDto], [notes], [PUT /animals/:id/notes],
+  [AnimalStatusDto], [status], [PATCH /animals/:id/status],
+  [AnimalDto], [id, ownerId, name, species, breed, birthDate, notes, status, createdAt], [GET /animals és GET /animals/:id],
+)
+
+==== Appointment DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [AppointmentCreateDto], [animalId, startsAt, reason], [POST /appointments],
+  [AppointmentUpdateDto], [startsAt?, reason?], [PATCH /appointments/:id],
+  [AppointmentDto], [id, animalId, startsAt, reason, status, treatments, totalCostHuf, createdAt], [GET /appointments, GET /appointments/:id, GET /animals/:id/appointments],
+  [SlotDto], [startsAt], [GET /slots],
+)
+
+==== Treatment DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [TreatmentCreateDto], [description, medication?, costHuf], [POST /appointments/:id/treatments],
+  [TreatmentUpdateDto], [description?, medication?, costHuf?], [PATCH /appointments/:id/treatments/:treatmentId],
+  [TreatmentDto], [id, description, medication, costHuf, createdAt], [kezelés válasz],
+)
+
+
+
+==== Közös DTO-k
+
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [ErrorResponseDto], [error.code, error.message], [minden hibás válasz],
+)
+
+Az állatok listázása a `GET /animals` végponton történik, szűrés és lapozás
+nélkül; a válasz típusa `AnimalDto[]`.
