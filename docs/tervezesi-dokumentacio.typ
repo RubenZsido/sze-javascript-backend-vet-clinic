@@ -1,4 +1,6 @@
 // Entry point: each assignment task lives in its own file under tasks/
+#set page(numbering: "1", number-align: center)
+
 = Állatorvosi rendelő
 
 #include "tasks/feladat-1.typ"
