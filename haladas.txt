@@ -1,0 +1,11 @@
+2026-12-01
+
+docs
+
+- keszen: az animals eroforrashoz teljes CRUD vegpontkeszlet kerult a REST dokumentacioba
+- keszen: dokumentalva lett a logikai torles es az egyseges JSON hibaformatum
+
+osszefoglalo
+
+- keszen: az animals eroforras teljes CRUD-ja megfelel a feladat kovetelmenyenek
+- keszen: teljes JSON keres-valasz pelda es egyseges hibaformatum kerult a dokumentacioba

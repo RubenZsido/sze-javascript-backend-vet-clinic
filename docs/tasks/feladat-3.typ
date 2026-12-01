@@ -171,7 +171,7 @@ validálja, a service ellenőrzi a jelszót és JWT tokent ad ki.
   [*DTO*], [*Mezők*], [*Használat*],
   [AnimalCreateDto], [name, species, breed?, birthDate?], [POST /animals],
   [AnimalUpdateDto], [name?, species?, breed?, birthDate? (user); notes?, status? (admin)], [PATCH /animals/:id],
-  [AnimalDto], [id, ownerId, name, species, breed, birthDate, notes, status, createdAt], [GET /animals és GET /animals/:id],
+  [AnimalDto], [id, ownerId, name, species, breed, birthDate, notes, status, createdAt], [GET /animals, GET /animals/:id és DELETE /animals/:id válasza],
 )
 
 ==== Appointment DTO-k

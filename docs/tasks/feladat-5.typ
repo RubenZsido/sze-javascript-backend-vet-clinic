@@ -42,6 +42,44 @@ követik. A hibás válaszok közös formája az `ErrorResponseDto`, amely az
 - `422 Unprocessable Entity`: DTO-validációs hiba.
 - `502 Bad Gateway`: külső fajta API hibája.
 
+==== Teljes JSON kérés–válasz példa
+
+A `POST /animals` végpont teljes JSON kommunikációja siker esetén:
+
+```json
+// Kérés
+{
+  "name": "Bodri",
+  "species": "dog",
+  "breed": "Labrador",
+  "birthDate": "2020-05-12"
+}
+
+// Válasz – 201 Created
+{
+  "id": 17,
+  "ownerId": 4,
+  "name": "Bodri",
+  "species": "dog",
+  "breed": "Labrador",
+  "birthDate": "2020-05-12",
+  "notes": null,
+  "status": "active",
+  "createdAt": "2026-12-01T16:00:00.000Z"
+}
+```
+
+Minden hibás válasz egységes JSON-formátumot használ:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "A species mező értéke érvénytelen."
+  }
+}
+```
+
 ==== Auth végpontok
 
 #endpoints(
@@ -71,7 +109,15 @@ követik. A hibás válaszok közös formája az `ErrorResponseDto`, amely az
   [200], [401, 403, 404],
   [PATCH], [/animals/:id], [user: alapadatok, admin: jegyzet és státusz],
   [user, admin], [200], [400, 401, 403, 404, 422],
+  [DELETE], [/animals/:id], [állat logikai törlése (inactive státusz)],
+  [user, admin], [200], [401, 403, 404, 409],
 )
+
+*Megjegyzés:* az `animals` erőforráshoz a feladat által kért teljes CRUD
+tartozik: lista (`GET /animals`), egy elem lekérése (`GET /animals/:id`),
+létrehozás (`POST /animals`), módosítás (`PATCH /animals/:id`) és törlés
+(`DELETE /animals/:id`). A törlés logikai, ezért az állat `inactive` státuszú
+lesz, az orvosi előzmények pedig megmaradnak.
 
 ==== Appointment végpontok
 
@@ -120,7 +166,7 @@ A treatment végpontok a frissített AppointmentDto-t adják vissza, mivel az ö
   columns: 3,
   [*Tábla*], [*Módosítás*], [*Törlés*],
   [users], [Név és telefon módosítható. Email, role és created_at nem; role-t csak a seed állít.], [Nem törölhető, mert a kórtörténet hozzá kötődik.],
-  [animals], [Alapadatok a gazdának, jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [Nem törölhető, az orvosi előzményeket meg kell őrizni; helyette inactive vagy deceased státusz.],
+  [animals], [Alapadatok a gazdának, jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [A DELETE logikai törlést végez: status = inactive; az orvosi előzmények megmaradnak.],
   [appointments], [Átütemezés csak booked állapotban, kezelés nélkül. Állapotot csak a cancel és complete végpont, illetve az állat inaktiválása vált.], [Fizikai törlés nincs, helyette lemondás.],
   [treatments], [Elírás javítható, amíg az időpont booked.], [Törölhető, amíg az időpont booked; a done lezárja a számlát.],
 )
