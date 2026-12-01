@@ -1,9 +1,13 @@
-// Közös fejléc a végpont-táblázatokhoz
-#let endpoints(..rows) = table(
-  columns: 4,
-  [*Metódus*], [*Útvonal*], [*Jogosultság*], [*Leírás*],
+// Közös végponttábla: a REST-szerződés fő elemeit egy helyen dokumentálja.
+#let endpoints(..rows) = text(size: 8.5pt, table(
+  columns: (1.5cm, 3.8cm, 4.2cm, 1.9cm, 1.6cm, 2.2cm),
+  inset: 3pt,
+  table.header(
+    [*Metódus*], [*Útvonal*], [*Leírás*], [*Jogosultság*],
+    [*Sikeres*], [*Hibás*],
+  ),
   ..rows,
-)
+))
 
 // 5. feladat: REST API specification
 == 5. feladat – REST API specifikáció
@@ -24,48 +28,80 @@ A kezelések az aggregátum gyökerén, az időponton keresztül érhetők el.
 
 Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsorolt szerepkör hívhatja a végpontot.
 
+==== Válaszok és státuszkódok
+
+A sikeres válaszok JSON formátumúak, és a 3. feladatban definiált DTO-kat
+követik. A hibás válaszok közös formája az `ErrorResponseDto`, amely az
+`error.code` és `error.message` mezőket tartalmazza.
+
+- `400 Bad Request`: hibás szintaxis vagy hiányzó kötelező adat.
+- `401 Unauthorized`: hiányzó vagy érvénytelen JWT.
+- `403 Forbidden`: érvényes token, de nincs megfelelő szerepkör vagy hozzáférés.
+- `404 Not Found`: a kért erőforrás nem található.
+- `409 Conflict`: ütköző foglalás vagy érvénytelen állapotátmenet.
+- `422 Unprocessable Entity`: DTO-validációs hiba.
+- `502 Bad Gateway`: külső fajta API hibája.
+
 ==== Auth végpontok
 
 #endpoints(
-  [POST], [/auth/register], [public], [regisztráció user szerepkörrel],
-  [POST], [/auth/login], [public], [bejelentkezés, token kiadása],
+  [POST], [/auth/register], [regisztráció user szerepkörrel], [public],
+  [201], [400, 409, 422],
+  [POST], [/auth/login], [bejelentkezés, token kiadása], [public],
+  [200], [400, 401, 422],
 )
 
 ==== User végpontok
 
 #endpoints(
-  [GET], [/users/me], [user, admin], [saját profil],
-  [PATCH], [/users/me], [user, admin], [saját név és telefon módosítása],
-  [GET], [/users/:id], [admin], [gazda adatai, elérhetősége],
+  [GET], [/users/me], [saját profil], [user, admin], [200], [401],
+  [PATCH], [/users/me], [saját név és telefon módosítása], [user, admin],
+  [200], [400, 401, 422],
+  [GET], [/users/:id], [gazda adatai, elérhetősége], [admin],
+  [200], [401, 403, 404],
 )
 
 ==== Animal végpontok
 
 #endpoints(
-  [POST], [/animals], [user], [állat regisztrálása],
-  [GET], [/animals], [user, admin], [user: saját állatai, admin: összes],
-  [GET], [/animals/:id], [user, admin], [állat adatai],
-  [PATCH], [/animals/:id], [user, admin], [user: alapadatok, admin: jegyzet és státusz],
+  [POST], [/animals], [állat regisztrálása], [user], [201], [400, 401, 422],
+  [GET], [/animals], [user: saját állatai, admin: összes], [user, admin],
+  [200], [401],
+  [GET], [/animals/:id], [állat adatai], [user, admin],
+  [200], [401, 403, 404],
+  [PATCH], [/animals/:id], [user: alapadatok, admin: jegyzet és státusz],
+  [user, admin], [200], [400, 401, 403, 404, 422],
 )
 
 ==== Appointment végpontok
 
 #endpoints(
-  [GET], [/slots?date=YYYY-MM-DD], [user, admin], [adott nap szabad időpontjai],
-  [POST], [/appointments], [user, admin], [foglalás; user csak saját állatára],
-  [GET], [/appointments?animalId&from&to&status], [user, admin], [user: saját időpontjai, admin: összes; animalId-vel egy állat előzményei],
-  [GET], [/appointments/:id], [user, admin], [időpont a kezelésekkel és összköltséggel],
-  [PATCH], [/appointments/:id], [user, admin], [átütemezés (startsAt, reason)],
-  [POST], [/appointments/:id/cancel], [user, admin], [lemondás],
-  [POST], [/appointments/:id/complete], [admin], [látogatás lezárása (done)],
+  [GET], [/slots?date=YYYY-MM-DD], [adott nap szabad időpontjai], [user, admin],
+  [200], [400, 401, 422],
+  [POST], [/appointments], [foglalás; user csak saját állatára], [user, admin],
+  [201], [400, 401, 403, 404, 409, 422],
+  [GET], [/appointments?animalId&from&to&status],
+  [user: saját időpontjai, admin: összes; animalId-vel egy állat előzményei],
+  [user, admin], [200], [400, 401, 422],
+  [GET], [/appointments/:id], [időpont a kezelésekkel és összköltséggel],
+  [user, admin], [200], [401, 403, 404],
+  [PATCH], [/appointments/:id], [átütemezés (startsAt, reason)], [user, admin],
+  [200], [400, 401, 403, 404, 409, 422],
+  [POST], [/appointments/:id/cancel], [lemondás], [user, admin],
+  [200], [401, 403, 404, 409],
+  [POST], [/appointments/:id/complete], [látogatás lezárása (done)], [admin],
+  [200], [401, 403, 404, 409],
 )
 
 ==== Treatment végpontok
 
 #endpoints(
-  [POST], [/appointments/:id/treatments], [admin], [kezelés rögzítése],
-  [PATCH], [/appointments/:id/treatments/:treatmentId], [admin], [kezelés javítása],
-  [DELETE], [/appointments/:id/treatments/:treatmentId], [admin], [elírt kezelés törlése],
+  [POST], [/appointments/:id/treatments], [kezelés rögzítése], [admin],
+  [201], [400, 401, 403, 404, 409, 422],
+  [PATCH], [/appointments/:id/treatments/:treatmentId], [kezelés javítása],
+  [admin], [200], [400, 401, 403, 404, 409, 422],
+  [DELETE], [/appointments/:id/treatments/:treatmentId], [elírt kezelés törlése],
+  [admin], [200], [401, 403, 404, 409],
 )
 
 A treatment végpontok a frissített AppointmentDto-t adják vissza, mivel az összköltség változik.
@@ -73,7 +109,9 @@ A treatment végpontok a frissített AppointmentDto-t adják vissza, mivel az ö
 ==== Breed végpontok
 
 #endpoints(
-  [GET], [/breeds?species=dog|cat&q=], [user, admin], [fajták listája külső API-ból (TheDogAPI / TheCatAPI), Redis cache-elve; külső hiba esetén 502],
+  [GET], [/breeds?species=dog|cat&q=],
+  [fajták listája külső API-ból (TheDogAPI / TheCatAPI), Redis cache-elve; külső hiba esetén 502],
+  [user, admin], [200], [400, 401, 422, 502],
 )
 
 ==== Módosítás és törlés indoklása
