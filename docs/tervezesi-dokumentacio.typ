@@ -53,7 +53,7 @@ Négy tábla. Aggregátum: időpont + kezelései. Gyökér az időpont.
   columns: 3,
   [*Tábla*], [*Oszlopok*], [*Kapcsolat*],
   [users], [id, email UK, password_hash, name, phone?, role, created_at], [1:N animals],
-  [animals], [id, owner_id FK, name, species, breed?, birth_date?, notes?, created_at], [1:N appointments],
+  [animals], [id, owner_id FK, name, species, breed?, birth_date?, notes?, status, created_at], [1:N appointments],
   [appointments], [id, animal_id FK, starts_at, reason, status, created_at], [1:N treatments],
   [treatments], [id, appointment_id FK, description, medication?, cost_huf, created_at], [tétel],
 )
@@ -72,7 +72,8 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - Születési dátum, jegyzet és gyógyszer foglaláskor gyakran még nincs meg, ezért opcionálisak.
 - role: user vagy admin. Regisztrálni csak user tud.
 - species: dog, cat, other. 
-- status: booked, done, cancelled.
+- animal status: active, inactive, deceased.
+- appointment status: booked, done, cancelled.
 
 === Üzleti szabályok
 
@@ -81,6 +82,12 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 - Egy felhasználónak több állata lehet.
 - Lemondott időponthoz nem lehet új kezelést rögzíteni.
 - Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
+- Átütemezni csak booked állapotú, kezelés nélküli időpontot lehet.
+- A foglalás fix 30 perces slotokban, nyitvatartási időn belül történik.
+- Állathoz jegyzetet csak az admin írhat.
+- Új állat active státusszal jön létre.
+- Csak active állathoz lehet időpontot foglalni.
+- Az állat státuszát csak az admin módosíthatja.
 
 #pagebreak()
 
