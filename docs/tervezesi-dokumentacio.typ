@@ -194,8 +194,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [GET], [/animals], [user, admin], [user: saját állatai, admin: összes],
   [GET], [/animals/:id], [user, admin], [állat adatai],
   [PATCH], [/animals/:id], [user], [név, faj, fajta, születési dátum módosítása],
-  [PUT], [/animals/:id/notes], [admin], [orvosi jegyzet írása],
-  [PATCH], [/animals/:id/status], [admin], [állat státuszának módosítása],
+  [PATCH], [/animals/:id/clinical], [admin], [orvosi jegyzet és státusz módosítása],
   [GET], [/animals/:id/appointments], [user, admin], [állat időpontjai és kezelési előzményei],
 )
 
@@ -225,7 +224,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   columns: 3,
   [*Tábla*], [*Módosítás*], [*Törlés*],
   [users], [Név és telefon módosítható. Email, role és created_at nem; role-t csak a seed állít.], [Nem törölhető, mert a kórtörténet hozzá kötődik.],
-  [animals], [Alapadatok a gazdának, jegyzet csak az adminnak. Jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [Nem törölhető, az orvosi előzményeket meg kell őrizni; helyette inactive vagy deceased státusz.],
+  [animals], [Alapadatok a gazdának, jegyzet és status csak az adminnak. Az owner_id nem módosítható.], [Nem törölhető, az orvosi előzményeket meg kell őrizni; helyette inactive vagy deceased státusz.],
   [appointments], [Átütemezés csak booked állapotban, kezelés nélkül. Állapotot csak a cancel és complete vált.], [Fizikai törlés nincs, helyette lemondás.],
   [treatments], [Elírás javítható, amíg az időpont booked.], [Törölhető, amíg az időpont booked; a done lezárja a számlát.],
 )
@@ -258,8 +257,7 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [*DTO*], [*Mezők*], [*Használat*],
   [AnimalCreateDto], [name, species, breed?, birthDate?], [POST /animals],
   [AnimalUpdateDto], [name?, species?, breed?, birthDate?], [PATCH /animals/:id],
-  [AnimalNotesDto], [notes], [PUT /animals/:id/notes],
-  [AnimalStatusDto], [status], [PATCH /animals/:id/status],
+  [AnimalClinicalDto], [notes?, status?], [PATCH /animals/:id/clinical],
   [AnimalDto], [id, ownerId, name, species, breed, birthDate, notes, status, createdAt], [GET /animals és GET /animals/:id],
 )
 
@@ -271,7 +269,6 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [AppointmentCreateDto], [animalId, startsAt, reason], [POST /appointments],
   [AppointmentUpdateDto], [startsAt?, reason?], [PATCH /appointments/:id],
   [AppointmentDto], [id, animalId, startsAt, reason, status, treatments, totalCostHuf, createdAt], [GET /appointments, GET /appointments/:id, GET /animals/:id/appointments],
-  [SlotDto], [startsAt], [GET /slots],
 )
 
 ==== Treatment DTO-k
@@ -293,6 +290,3 @@ Több jelölés vesszővel elválasztva szerepelhet, ilyenkor bármelyik felsoro
   [*DTO*], [*Mezők*], [*Használat*],
   [ErrorResponseDto], [error.code, error.message], [minden hibás válasz],
 )
-
-Az állatok listázása a `GET /animals` végponton történik, szűrés és lapozás
-nélkül; a válasz típusa `AnimalDto[]`.
