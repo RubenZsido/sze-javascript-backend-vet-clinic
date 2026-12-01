@@ -195,7 +195,14 @@ validálja, a service ellenőrzi a jelszót és JWT tokent ad ki.
   [TreatmentUpdateDto], [description?, medication?, costHuf?], [PATCH /appointments/:id/treatments/:treatmentId],
   [TreatmentDto], [id, description, medication, costHuf, createdAt], [AppointmentDto.treatments eleme],
 )
+==== Breed DTO-k
 
+#table(
+  columns: 3,
+  [*DTO*], [*Mezők*], [*Használat*],
+  [BreedQueryDto], [species, q?], [GET /breeds query paraméterei],
+  [BreedDto], [name], [GET /breeds válasza (lista)],
+)
 
 ==== Közös DTO-k
 
