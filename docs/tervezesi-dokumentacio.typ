@@ -16,11 +16,33 @@ Az állatokhoz az orvos tud jegyzetet írni.
 
 === User story
 
-Felhasználóként szeretnék látogatást foglalni.
-Felhasználóként szeretnék egy állatomat regisztrálni.
-Felhasználóként le szeretném kérdezni mikorra van lefoglalt időpontom az állatomhoz.
-Felhasználóként szeretném lemondani a látogatást.
-Adminként szeretnék kezelést rögzíteni egy időponthoz
+*Vendég*
+
+- Vendégként szeretnék regisztrálni, hogy időpontot foglalhassak.
+- Vendégként szeretnék bejelentkezni a fiókomba.
+
+*Felhasználó (gazda)*
+
+- Felhasználóként szeretném megnézni és módosítani a nevemet és a telefonszámomat.
+- Felhasználóként szeretnék egy állatomat regisztrálni.
+- Felhasználóként szeretném listázni az állataimat, és megnézni egy állat adatait.
+- Felhasználóként szeretném módosítani az állatom adatait (pl. fajta, születési dátum).
+- Felhasználóként le szeretném kérdezni, mikorra van lefoglalt időpontom az állatomhoz, és milyen kezeléseket kapott korábban.
+- Felhasználóként szeretném látni egy adott nap szabad időpontjait.
+- Felhasználóként szeretnék látogatást foglalni.
+- Felhasználóként szeretném átütemezni a látogatást.
+- Felhasználóként szeretném lemondani a látogatást.
+
+*Admin (orvos)*
+
+- Adminként szeretném listázni egy nap vagy időszak időpontjait.
+- Adminként szeretném megnézni a gazda elérhetőségét.
+- Adminként szeretnék jegyzetet írni egy állathoz.
+- Adminként szeretném módosítani egy állat státuszát (pl. elhunyt).
+- Adminként szeretnék kezelést rögzíteni egy időponthoz.
+- Adminként szeretném javítani vagy törölni egy elírt kezelést.
+- Adminként szeretném lezárni a látogatást.
+- Adminként szeretnék lemondani egy időpontot.
 
 
 === Entitások
