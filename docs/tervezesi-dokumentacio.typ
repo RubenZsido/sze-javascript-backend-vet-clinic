@@ -78,15 +78,13 @@ Az Appointment aggregátum az Appointment és a hozzá tartozó Treatment rekord
 === Üzleti szabályok
 
 - A rendelőben egy orvos dolgozik, ezért egy slothoz legfeljebb egy booked időpont tartozhat; a lemondott időpont nem foglalja a slotot (adatbázisban részleges egyedi index: `UNIQUE (starts_at) WHERE status = 'booked'`).
-- Egy felhasználónak több állata lehet.
+- A foglalás fix 30 perces slotokban történik, hétfőtől péntekig 8:00 és 16:00 között (utolsó slot 15:30).
+- Csak jövőbeli időpontra lehet foglalni vagy átütemezni.
+- Új állat active státusszal jön létre, és csak active állathoz lehet időpontot foglalni.
+- Ha az állat inactive vagy deceased lesz, a kezelés nélküli booked időpontjai automatikusan cancelled állapotba kerülnek.
+- Átütemezni és lemondani csak booked állapotú, kezelés nélküli időpontot lehet.
 - Kezelést rögzíteni, javítani vagy törölni csak booked állapotú időponthoz lehet.
-- Egy látogatást amihez már tartozik kezelés nem lehet lemondani.
-- Átütemezni csak booked állapotú, kezelés nélküli időpontot lehet.
-- A foglalás fix 30 perces slotokban, nyitvatartási időn belül történik.
-- Állathoz jegyzetet csak az admin írhat.
-- Új állat active státusszal jön létre.
-- Csak active állathoz lehet időpontot foglalni.
-- Az állat státuszát csak az admin módosíthatja.
+- Lezárni (done) csak legalább egy kezeléssel rendelkező booked időpontot lehet.
 
 #pagebreak()
 
