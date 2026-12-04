@@ -1,0 +1,31 @@
+info:
+  name: appointments
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/appointments"
+  body:
+    type: json
+    data: |-
+      {
+        test: "test"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: //scriptts
+  assertions:
+    - expression: asdf
+      operator: eq
+      value: ""
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

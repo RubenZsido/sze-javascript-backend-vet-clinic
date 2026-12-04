@@ -1,9 +1,4 @@
 node_modules/
 dist/
-.env
-.env.*.local
-.vitest/
 coverage/
-
-# Local test output
-test-results/
+.env
