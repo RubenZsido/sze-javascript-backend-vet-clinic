@@ -6,7 +6,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
-import { ValidationError } from "../domain/shared/app-error.js";
+import { ValidationError } from "../application/app-error.js";
 
 export class AnimalsController {
   public constructor(

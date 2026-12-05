@@ -13,7 +13,7 @@ import {
   type AnimalUpdateDto,
 } from "../communication/dto/animal.dto.js";
 import { toAnimalDto, toAnimalDtoList } from "../communication/mappers/animal.mapper.js";
-import { NotFoundError, ValidationError } from "../domain/shared/app-error.js";
+import { NotFoundError, ValidationError } from "./app-error.js";
 import type { IAnimalRepository } from "./animal-repository.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

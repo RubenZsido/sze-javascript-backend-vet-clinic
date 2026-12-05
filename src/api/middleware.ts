@@ -5,7 +5,7 @@
 
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
-import { AppError } from "../domain/shared/app-error.js";
+import { AppError } from "../application/app-error.js";
 import { DomainError } from "../domain/shared/domain-error.js";
 
 /** Logs method, URL, status and duration after the response finishes. */

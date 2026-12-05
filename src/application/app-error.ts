@@ -1,6 +1,6 @@
 /**
- * HTTP-aware application errors.
- * Central errorHandler maps statusCode + code into ErrorResponseDto.
+ * HTTP-aware application errors (status + code).
+ * API errorHandler maps these into { error: { code, message } }.
  */
 
 export class AppError extends Error {
