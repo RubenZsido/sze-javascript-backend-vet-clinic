@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { app } from "../../src/main.js";
 
-describe("GET /api/v1/appointments/slots", () => {
+describe("GET /api/v1/slots", () => {
   it("returns the clinic slots for a valid weekday", async () => {
     const response = await request(app)
-      .get("/api/v1/appointments/slots")
+      .get("/api/v1/slots")
       .query({ date: "2026-12-07" });
 
     expect(response.status).toBe(200);
@@ -17,7 +17,7 @@ describe("GET /api/v1/appointments/slots", () => {
 
   it("returns an empty list for a weekend", async () => {
     const response = await request(app)
-      .get("/api/v1/appointments/slots")
+      .get("/api/v1/slots")
       .query({ date: "2026-12-06" });
 
     expect(response.status).toBe(200);
@@ -26,7 +26,7 @@ describe("GET /api/v1/appointments/slots", () => {
 
   it("returns a consistent error for an invalid date", async () => {
     const response = await request(app)
-      .get("/api/v1/appointments/slots")
+      .get("/api/v1/slots")
       .query({ date: "2026-02-30" });
 
     expect(response.status).toBe(400);
