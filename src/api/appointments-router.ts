@@ -4,15 +4,12 @@
 
 import { Router } from "express";
 
-import {
-  EmptyBookedSlotReader,
-  type IBookedSlotReader,
-} from "../application/booked-slot-reader.js";
+import type { IBookedSlotReader } from "../application/booked-slot-reader.js";
 import { GetAppointmentSlots } from "../application/get-appointment-slots.js";
 import { AppointmentsController } from "./appointments-controller.js";
 
 export function createAppointmentsRouter(
-  bookedSlotReader: IBookedSlotReader = new EmptyBookedSlotReader(),
+  bookedSlotReader: IBookedSlotReader,
 ): Router {
   const controller = new AppointmentsController(
     new GetAppointmentSlots(bookedSlotReader),

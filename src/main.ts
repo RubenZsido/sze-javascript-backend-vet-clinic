@@ -8,6 +8,7 @@ import { createAppointmentsRouter } from "./api/appointments-router.js";
 import { errorHandler, requestLogger } from "./api/middleware.js";
 import type { IAnimalRepository } from "./application/animal-repository.js";
 import type { IBookedSlotReader } from "./application/booked-slot-reader.js";
+import { EmptyBookedSlotReader } from "./infrastructure/database/empty-booked-slot-reader.js";
 import { initializeDatabase } from "./infrastructure/database/data-source.js";
 import { ensureDemoOwner } from "./infrastructure/database/ensure-demo-owner.js";
 import { TypeOrmAnimalRepository } from "./infrastructure/database/typeorm-animal-repository.js";
@@ -37,7 +38,12 @@ export function createApp(dependencies: AppDependencies = {}): express.Express {
     }
     app.use(createAnimalsRouter(animalsDeps));
   }
-  app.use(createAppointmentsRouter(dependencies.bookedSlotReader));
+  // Composition root picks the adapter (Empty for DB-free slot tests).
+  app.use(
+    createAppointmentsRouter(
+      dependencies.bookedSlotReader ?? new EmptyBookedSlotReader(),
+    ),
+  );
   app.use(errorHandler);
   return app;
 }
