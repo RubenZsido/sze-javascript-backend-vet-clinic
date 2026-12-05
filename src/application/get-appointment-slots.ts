@@ -1,7 +1,7 @@
-import type { BookedSlotReader } from "./booked-slot-reader.js";
+import type { IBookedSlotReader } from "./booked-slot-reader.js";
 import { SlotPolicy } from "../domain/appointment/slot-policy.js";
 
-export interface AppointmentSlots {
+export interface IAppointmentSlots {
   readonly date: string;
   readonly slots: string[];
 }
@@ -9,10 +9,10 @@ export interface AppointmentSlots {
 export class GetAppointmentSlots {
   public constructor(
     private readonly slotPolicy: SlotPolicy,
-    private readonly bookedSlotReader: BookedSlotReader,
+    private readonly bookedSlotReader: IBookedSlotReader,
   ) {}
 
-  public async execute(date: string): Promise<AppointmentSlots> {
+  public async execute(date: string): Promise<IAppointmentSlots> {
     // Generate clinic-local candidate slots, then drop booked ones.
     const candidates = this.slotPolicy.getSlotsForDate(date);
     if (candidates.length === 0) {

@@ -2,14 +2,14 @@ import { Router } from "express";
 
 import {
   EmptyBookedSlotReader,
-  type BookedSlotReader,
+  type IBookedSlotReader,
 } from "../application/booked-slot-reader.js";
 import { GetAppointmentSlots } from "../application/get-appointment-slots.js";
 import { SlotPolicy } from "../domain/appointment/slot-policy.js";
 import { DomainError } from "../domain/shared/domain-error.js";
 
 export function createAppointmentsRouter(
-  bookedSlotReader: BookedSlotReader = new EmptyBookedSlotReader(),
+  bookedSlotReader: IBookedSlotReader = new EmptyBookedSlotReader(),
 ): Router {
   const router = Router();
   const getAppointmentSlots = new GetAppointmentSlots(
