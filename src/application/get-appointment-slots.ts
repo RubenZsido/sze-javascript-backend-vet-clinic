@@ -1,11 +1,8 @@
-import type { IBookedSlotReader } from "./booked-slot-reader.js";
+import { toAppointmentSlotsDto } from "../communication/mappers/appointment-slots.mapper.js";
+import type { AppointmentSlotsDto } from "../communication/dto/appointment-slots.dto.js";
 import { SlotPolicy } from "../domain/appointment/slot-policy.js";
 import { DomainError } from "../domain/shared/domain-error.js";
-
-export interface IAppointmentSlots {
-  readonly date: string;
-  readonly slots: string[];
-}
+import type { IBookedSlotReader } from "./booked-slot-reader.js";
 
 export class GetAppointmentSlots {
   public constructor(
@@ -14,7 +11,7 @@ export class GetAppointmentSlots {
   ) {}
 
   /** Accepts raw query value; DomainError on missing/invalid date. */
-  public async execute(date: unknown): Promise<IAppointmentSlots> {
+  public async execute(date: unknown): Promise<AppointmentSlotsDto> {
     if (typeof date !== "string") {
       throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD format.");
     }
@@ -22,7 +19,7 @@ export class GetAppointmentSlots {
     // Generate clinic-local candidate slots, then drop booked ones.
     const candidates = this.slotPolicy.getSlotsForDate(date);
     if (candidates.length === 0) {
-      return { date, slots: [] };
+      return toAppointmentSlotsDto(date, []);
     }
 
     const from = candidates[0]!;
@@ -33,11 +30,7 @@ export class GetAppointmentSlots {
       ),
     );
 
-    return {
-      date,
-      slots: candidates
-        .filter((slot) => !booked.has(slot.toISOString()))
-        .map((slot) => slot.toISOString()),
-    };
+    const free = candidates.filter((slot) => !booked.has(slot.toISOString()));
+    return toAppointmentSlotsDto(date, free);
   }
 }
