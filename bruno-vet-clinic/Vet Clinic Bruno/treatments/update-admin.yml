@@ -1,0 +1,60 @@
+info:
+  name: update-admin
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/appointments/{{appointmentId}}/treatments/{{treatmentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "Vaccination booster",
+        "costHuf": 15000
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("updates treatment and totalCostHuf", function() {
+          const body = res.getBody();
+          expect(body.treatments).to.be.an("array");
+          const match = body.treatments.find(function(t) {
+            return String(t.id) === String(bru.getEnvVar("treatmentId"));
+          });
+          expect(match).to.exist;
+          expect(match.description).to.equal("Vaccination booster");
+          expect(match.costHuf).to.equal(15000);
+          expect(body.totalCostHuf).to.equal(15000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.treatments
+      operator: isArray
+    - expression: res.body.totalCostHuf
+      operator: eq
+      value: "15000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,56 @@
+info:
+  name: update
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/animals/{{animalId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Bodri Updated",
+        "breed": "Golden Retriever"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("updates animal basics", function() {
+          const body = res.getBody();
+          expect(body.name).to.equal("Bodri Updated");
+          expect(body.breed).to.equal("Golden Retriever");
+          expect(String(body.id)).to.equal(String(bru.getEnvVar("animalId")));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.name
+      operator: eq
+      value: Bodri Updated
+    - expression: res.body.breed
+      operator: eq
+      value: Golden Retriever
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

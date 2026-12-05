@@ -1,0 +1,46 @@
+info:
+  name: get-by-id-admin
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users/{{userId}}"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns requested user", function() {
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "email", "name", "phone", "role", "createdAt");
+          expect(String(body.id)).to.equal(String(bru.getEnvVar("userId")));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.email
+      operator: isString
+    - expression: res.body.name
+      operator: isString
+    - expression: res.body.role
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

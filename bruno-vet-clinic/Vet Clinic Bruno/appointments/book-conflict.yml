@@ -1,0 +1,52 @@
+info:
+  name: book-conflict
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/appointments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "animalId": {{animalId}},
+        "startsAt": "{{slotDate}}T07:00:00.000Z",
+        "reason": "Duplicate slot"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 409", function() {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("returns ErrorResponseDto", function() {
+          const body = res.getBody();
+          expect(body.error.code).to.be.a("string").and.not.empty;
+          expect(body.error.message).to.be.a("string").and.not.empty;
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+    - expression: res.body.error.code
+      operator: isString
+    - expression: res.body.error.message
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

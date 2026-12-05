@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: vet_clinic
     ports:
-      - "5432:5432"
+      # High host port avoids local Windows PostgreSQL (often 5432/5433)
+      - "55432:5432"
     volumes:
       - vet_clinic_pgdata:/var/lib/postgresql/data
     healthcheck:

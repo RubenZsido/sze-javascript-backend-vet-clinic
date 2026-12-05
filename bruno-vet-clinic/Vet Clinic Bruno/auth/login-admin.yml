@@ -1,0 +1,59 @@
+info:
+  name: login-admin
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{adminEmail}}",
+        "password": "{{adminPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.accessToken) {
+          bru.setEnvVar("adminToken", body.accessToken);
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns admin accessToken", function() {
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.user.role).to.equal("admin");
+          expect(body.user.email).to.equal(bru.getEnvVar("adminEmail"));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.accessToken
+      operator: isString
+    - expression: res.body.user.role
+      operator: eq
+      value: admin
+    - expression: res.body.user.email
+      operator: eq
+      value: "{{adminEmail}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

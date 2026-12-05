@@ -1,0 +1,56 @@
+info:
+  name: update
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/appointments/{{appointmentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "startsAt": "{{slotDate}}T08:00:00.000Z",
+        "reason": "Rescheduled checkup"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("reschedules booked appointment", function() {
+          const body = res.getBody();
+          expect(body.status).to.equal("booked");
+          expect(body.reason).to.equal("Rescheduled checkup");
+          expect(body.startsAt).to.be.a("string").and.not.empty;
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.reason
+      operator: eq
+      value: Rescheduled checkup
+    - expression: res.body.status
+      operator: eq
+      value: booked
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

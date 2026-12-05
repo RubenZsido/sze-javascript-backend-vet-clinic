@@ -1,0 +1,68 @@
+info:
+  name: add-admin
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/appointments/{{appointmentId}}/treatments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "Vaccination",
+        "medication": "Rabies vaccine",
+        "costHuf": 12000
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && Array.isArray(body.treatments) && body.treatments.length > 0) {
+          const last = body.treatments[body.treatments.length - 1];
+          if (last && last.id != null) {
+            bru.setEnvVar("treatmentId", String(last.id));
+          }
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("returns AppointmentDto with new treatment", function() {
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "treatments", "totalCostHuf", "status");
+          expect(body.treatments).to.be.an("array").and.not.empty;
+          const last = body.treatments[body.treatments.length - 1];
+          expect(last).to.include.keys("id", "description", "medication", "costHuf", "createdAt");
+          expect(last.description).to.equal("Vaccination");
+          expect(last.costHuf).to.equal(12000);
+          expect(body.totalCostHuf).to.be.at.least(12000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.treatments
+      operator: isArray
+    - expression: res.body.totalCostHuf
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

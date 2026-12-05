@@ -11,7 +11,7 @@ import {
 import { CreateVetClinicSchema1710000000000 } from "./migrations/1710000000000-CreateVetClinicSchema.js";
 
 const DEFAULT_DATABASE_URL =
-  "postgresql://postgres:postgres@localhost:5432/vet_clinic";
+  "postgresql://postgres:postgres@localhost:55432/vet_clinic";
 
 /** Builds a Postgres DataSource for the vet clinic schema. */
 export function createDataSource(databaseUrl: string): DataSource {

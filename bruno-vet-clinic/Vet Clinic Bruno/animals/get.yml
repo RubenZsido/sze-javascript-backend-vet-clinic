@@ -1,0 +1,48 @@
+info:
+  name: get
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/animals/{{animalId}}"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns requested animal", function() {
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "ownerId", "name", "species", "breed", "birthDate", "notes", "status", "createdAt");
+          expect(String(body.id)).to.equal(String(bru.getEnvVar("animalId")));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.name
+      operator: isString
+    - expression: res.body.species
+      operator: isString
+    - expression: res.body.status
+      operator: isString
+    - expression: res.body.ownerId
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

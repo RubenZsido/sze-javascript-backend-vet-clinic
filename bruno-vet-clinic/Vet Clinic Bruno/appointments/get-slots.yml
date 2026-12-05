@@ -1,0 +1,53 @@
+info:
+  name: get-slots
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/slots?date={{slotDate}}"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: date
+      value: "{{slotDate}}"
+      type: query
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        // Live API shape: { data: { date, slots } } (not bare SlotDto[])
+        test("returns wrapped slots payload", function() {
+          const body = res.getBody();
+          expect(body).to.have.key("data");
+          expect(body.data).to.include.keys("date", "slots");
+          expect(body.data.date).to.equal(bru.getEnvVar("slotDate"));
+          expect(body.data.slots).to.be.an("array");
+          body.data.slots.forEach(function(slot) {
+            expect(slot).to.be.a("string");
+          });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.date
+      operator: eq
+      value: "{{slotDate}}"
+    - expression: res.body.data.slots
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

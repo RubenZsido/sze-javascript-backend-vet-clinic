@@ -1,0 +1,58 @@
+info:
+  name: patch-me
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/users/me"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Updated Owner",
+        "phone": "+36309876543"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("updates name and phone", function() {
+          const body = res.getBody();
+          expect(body.name).to.equal("Updated Owner");
+          expect(body.phone).to.equal("+36309876543");
+          expect(body).to.include.keys("id", "email", "role", "createdAt");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.name
+      operator: eq
+      value: Updated Owner
+    - expression: res.body.phone
+      operator: eq
+      value: "+36309876543"
+    - expression: res.body.email
+      operator: isString
+    - expression: res.body.id
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

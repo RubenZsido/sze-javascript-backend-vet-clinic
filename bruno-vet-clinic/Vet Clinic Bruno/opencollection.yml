@@ -15,9 +15,7 @@ config:
       bypassProxy: ""
 
 request:
-  variables:
-    - name: this is a var
-      value: ""
+  variables: []
 bundled: false
 extensions:
   bruno:

@@ -1,0 +1,44 @@
+info:
+  name: complete-admin
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/appointments/{{appointmentId}}/complete"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("marks appointment done", function() {
+          const body = res.getBody();
+          expect(body.status).to.equal("done");
+          expect(body.treatments).to.be.an("array");
+          expect(body.totalCostHuf).to.be.a("number");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.status
+      operator: eq
+      value: done
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

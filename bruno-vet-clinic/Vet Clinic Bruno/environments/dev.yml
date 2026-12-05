@@ -1,5 +1,40 @@
 name: dev
 variables:
   - name: baseUrl
-    value: localhost:3000
-    description: ""
+    value: http://localhost:3000/api/v1
+    description: Versioned API root
+  - name: userEmail
+    value: owner@example.com
+    description: Seed / register user email
+  - name: userPassword
+    value: StrongPass123!
+    description: Seed / register user password
+  - name: adminEmail
+    value: admin@example.com
+    description: Seeded admin email
+  - name: adminPassword
+    value: AdminPass123!
+    description: Seeded admin password
+  - name: slotDate
+    value: 2026-12-07
+    description: Weekday YYYY-MM-DD for slot queries
+  - name: userToken
+    value: ""
+    description: Filled by login/register
+    secret: true
+  - name: adminToken
+    value: ""
+    description: Filled by login-admin
+    secret: true
+  - name: userId
+    value: ""
+    description: Filled by register/login
+  - name: animalId
+    value: "1"
+    description: Filled by animals/create
+  - name: appointmentId
+    value: "1"
+    description: Filled by appointments/book
+  - name: treatmentId
+    value: "1"
+    description: Filled by treatments/add-admin
