@@ -6,7 +6,7 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
 import { AppError } from "../application/app-error.js";
-import { DomainError } from "../domain/shared/domain-error.js";
+import { DomainError } from "../application/domain-error.js";
 
 /** Logs method, URL, status and duration after the response finishes. */
 export const requestLogger: RequestHandler = (request, response, next) => {

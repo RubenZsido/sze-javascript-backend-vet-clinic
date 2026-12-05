@@ -1,5 +1,6 @@
 import type { IBookedSlotReader } from "./booked-slot-reader.js";
 import { SlotPolicy } from "../domain/appointment/slot-policy.js";
+import { DomainError } from "../domain/shared/domain-error.js";
 
 export interface IAppointmentSlots {
   readonly date: string;
@@ -8,11 +9,16 @@ export interface IAppointmentSlots {
 
 export class GetAppointmentSlots {
   public constructor(
-    private readonly slotPolicy: SlotPolicy,
     private readonly bookedSlotReader: IBookedSlotReader,
+    private readonly slotPolicy: SlotPolicy = new SlotPolicy(),
   ) {}
 
-  public async execute(date: string): Promise<IAppointmentSlots> {
+  /** Accepts raw query value; DomainError on missing/invalid date. */
+  public async execute(date: unknown): Promise<IAppointmentSlots> {
+    if (typeof date !== "string") {
+      throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD format.");
+    }
+
     // Generate clinic-local candidate slots, then drop booked ones.
     const candidates = this.slotPolicy.getSlotsForDate(date);
     if (candidates.length === 0) {
