@@ -8,7 +8,6 @@ import {
   TreatmentEntity,
   UserEntity,
 } from "./entities/index.js";
-import { CreateVetClinicSchema1710000000000 } from "./migrations/1710000000000-CreateVetClinicSchema.js";
 
 const DEFAULT_DATABASE_URL =
   "postgresql://postgres:postgres@localhost:55432/vet_clinic";
@@ -19,13 +18,14 @@ export function createDataSource(databaseUrl: string): DataSource {
     type: "postgres",
     url: databaseUrl,
     entities: [UserEntity, AnimalEntity, AppointmentEntity, TreatmentEntity],
-    migrations: [CreateVetClinicSchema1710000000000],
-    synchronize: false,
-    migrationsRun: false,
+    // Dev-only: TypeORM creates/updates tables from entities.
+    // Production should use migrations instead (see README).
+    synchronize: true,
+    logging: false,
   });
 }
 
-/** Connects and applies pending migrations. */
+/** Connects and lets synchronize create the four entity tables. */
 export async function initializeDatabase(
   databaseUrl = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL,
 ): Promise<DataSource> {
@@ -33,7 +33,6 @@ export async function initializeDatabase(
   if (!dataSource.isInitialized) {
     await dataSource.initialize();
   }
-  await dataSource.runMigrations();
   return dataSource;
 }
 

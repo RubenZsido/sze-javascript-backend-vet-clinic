@@ -15,4 +15,4 @@ Még nincs seedelt tesztfelhasználó (auth a későbbi prototípusban).
 
 ## Megjegyzés
 
-A séma TypeORM migrációval jön létre (`synchronize: false`). Élesben is migrációt kell használni.
+A `synchronize: true` csak fejlesztéshez van: a táblákat a TypeORM hozza létre az entitásokból. Élesben migráció kellene.
