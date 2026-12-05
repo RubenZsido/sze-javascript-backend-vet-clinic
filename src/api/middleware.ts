@@ -5,6 +5,7 @@
 
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
+import { AppError } from "../domain/shared/app-error.js";
 import { DomainError } from "../domain/shared/domain-error.js";
 
 /** Logs method, URL, status and duration after the response finishes. */
@@ -28,6 +29,14 @@ export const requestLogger: RequestHandler = (request, response, next) => {
 
 /** Unified { error: { code, message } } responses for domain and unexpected errors. */
 export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  // AppError carries an explicit HTTP status (404 / 422 / …).
+  if (error instanceof AppError) {
+    response.status(error.statusCode).json({
+      error: { code: error.code, message: error.message },
+    });
+    return;
+  }
+
   if (error instanceof DomainError) {
     response.status(400).json({
       error: { code: error.code, message: error.message },
