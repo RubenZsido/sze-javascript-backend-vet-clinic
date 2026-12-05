@@ -4,7 +4,7 @@
  */
 
 import type { AnimalDto, AnimalSpecies, AnimalStatusDto } from "../dto/animal.dto.js";
-import type { AnimalRecord } from "../../application/animal-repository.js";
+import type { AnimalRecord } from "../records/animal.record.js";
 
 /** Maps one animal record to the public response shape. */
 export function toAnimalDto(animal: AnimalRecord): AnimalDto {

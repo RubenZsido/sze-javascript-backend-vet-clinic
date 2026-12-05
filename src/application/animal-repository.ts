@@ -3,17 +3,9 @@
  * Infrastructure adapters (TypeORM) implement this interface.
  */
 
-export type AnimalRecord = {
-  id: number;
-  ownerId: number;
-  name: string;
-  species: string;
-  breed: string | null;
-  birthDate: string | null;
-  notes: string | null;
-  status: string;
-  createdAt: Date;
-};
+import type { AnimalRecord } from "../communication/records/animal.record.js";
+
+export type { AnimalRecord };
 
 /** Fields accepted when inserting a new animal. */
 export type AnimalCreateData = {
