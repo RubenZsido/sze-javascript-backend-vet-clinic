@@ -1,7 +1,8 @@
-import type { Request, Response, NextFunction, RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
 import { ValidationError } from "../application/app-error.js";
+import { sendJson } from "./middleware.js";
 
 export class AnimalsController {
   public constructor(
@@ -11,42 +12,28 @@ export class AnimalsController {
   ) {}
 
   public list: RequestHandler = async (_request, response, next) => {
-    await this.send(response, next, 200, () => this.animals.list());
+    await sendJson(response, next, 200, () => this.animals.list());
   };
 
   public getById: RequestHandler = async (request, response, next) => {
-    await this.send(response, next, 200, () => this.animals.getById(idOf(request)));
+    await sendJson(response, next, 200, () => this.animals.getById(idOf(request)));
   };
 
   public create: RequestHandler = async (request, response, next) => {
-    await this.send(response, next, 201, () =>
+    await sendJson(response, next, 201, () =>
       this.animals.create(this.defaultOwnerId, request.body),
     );
   };
 
   public update: RequestHandler = async (request, response, next) => {
-    await this.send(response, next, 200, () =>
+    await sendJson(response, next, 200, () =>
       this.animals.update(idOf(request), request.body),
     );
   };
 
   public remove: RequestHandler = async (request, response, next) => {
-    // Soft delete returns the inactivated AnimalDto (200), not 204.
-    await this.send(response, next, 200, () => this.animals.remove(idOf(request)));
+    await sendJson(response, next, 200, () => this.animals.remove(idOf(request)));
   };
-
-  private async send(
-    response: Response,
-    next: NextFunction,
-    status: number,
-    action: () => Promise<unknown>,
-  ): Promise<void> {
-    try {
-      response.status(status).json(await action());
-    } catch (error) {
-      next(error);
-    }
-  }
 }
 
 function idOf(request: Request): number {

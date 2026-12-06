@@ -45,14 +45,7 @@ export class AnimalService {
 
   public async update(id: number, body: unknown): Promise<AnimalDto> {
     const dto = parseUpdateDto(body);
-    const updated = await this.animals.update(id, {
-      ...(dto.name !== undefined ? { name: dto.name } : {}),
-      ...(dto.species !== undefined ? { species: dto.species } : {}),
-      ...(dto.breed !== undefined ? { breed: dto.breed } : {}),
-      ...(dto.birthDate !== undefined ? { birthDate: dto.birthDate } : {}),
-      ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
-      ...(dto.status !== undefined ? { status: dto.status } : {}),
-    });
+    const updated = await this.animals.update(id, dto);
     if (!updated) {
       throw new NotFoundError("Animal");
     }

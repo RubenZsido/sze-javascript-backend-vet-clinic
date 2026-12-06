@@ -16,7 +16,7 @@ export class ValidationError extends AppError {
 }
 
 export class NotFoundError extends AppError {
-  public constructor(what = "Animal") {
+  public constructor(what: string) {
     super(404, "NOT_FOUND", `${what} not found.`);
   }
 }

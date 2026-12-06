@@ -6,12 +6,12 @@ import { AnimalsController } from "./animals-controller.js";
 
 export type AnimalsRouterDeps = {
   animalRepository: IAnimalRepository;
-  // Owner used for POST until auth middleware exists.
-  defaultOwnerId?: number;
+  // Temporary until JWT auth (task 7).
+  defaultOwnerId: number;
 };
 
 export function createAnimalsRouter(deps: AnimalsRouterDeps): Router {
-  const defaultOwnerId = deps.defaultOwnerId ?? 1;
+  const { defaultOwnerId } = deps;
   const service = new AnimalService(deps.animalRepository);
   const controller = new AnimalsController(service, defaultOwnerId);
   const router = Router();

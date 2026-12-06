@@ -1,7 +1,24 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 
-import { app } from "../../src/main.js";
+import type { IAnimalRepository } from "../../src/application/animal-repository.js";
+import { createApp } from "../../src/main.js";
+import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-booked-slot-reader.js";
+
+const unusedAnimals: IAnimalRepository = {
+  findAll: async () => [],
+  findById: async () => null,
+  create: async () => {
+    throw new Error("unused");
+  },
+  update: async () => null,
+};
+
+const app = createApp({
+  bookedSlotReader: new EmptyBookedSlotReader(),
+  animalRepository: unusedAnimals,
+  defaultOwnerId: 1,
+});
 
 describe("GET /api/v1/slots", () => {
   it("returns the clinic slots for a valid weekday", async () => {

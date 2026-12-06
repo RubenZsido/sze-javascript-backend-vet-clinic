@@ -55,11 +55,7 @@ function parseDateOnly(value: string): [number, number, number] {
     throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD format.");
   }
 
-  const [year, month, day] = value.split("-").map(Number) as [
-    number,
-    number,
-    number,
-  ];
+  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
   const parsed = new Date(Date.UTC(year, month - 1, day));
   if (
     parsed.getUTCFullYear() !== year ||

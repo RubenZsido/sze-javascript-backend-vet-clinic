@@ -1,4 +1,4 @@
-import type { AnimalDto, AnimalSpecies, AnimalStatusDto } from "../dto/animal.dto.js";
+import type { AnimalDto } from "../dto/animal.dto.js";
 import type { AnimalRecord } from "../records/animal.record.js";
 
 export function toAnimalDto(animal: AnimalRecord): AnimalDto {
@@ -6,11 +6,11 @@ export function toAnimalDto(animal: AnimalRecord): AnimalDto {
     id: animal.id,
     ownerId: animal.ownerId,
     name: animal.name,
-    species: animal.species as AnimalSpecies,
+    species: animal.species,
     breed: animal.breed,
     birthDate: animal.birthDate,
     notes: animal.notes,
-    status: animal.status as AnimalStatusDto,
+    status: animal.status,
     createdAt: animal.createdAt.toISOString(),
   };
 }

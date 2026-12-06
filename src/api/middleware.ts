@@ -1,7 +1,20 @@
-import type { ErrorRequestHandler, RequestHandler } from "express";
+import type { ErrorRequestHandler, NextFunction, RequestHandler, Response } from "express";
 
 import { AppError } from "../application/app-error.js";
 import { DomainError } from "../application/domain-error.js";
+
+export async function sendJson(
+  response: Response,
+  next: NextFunction,
+  status: number,
+  action: () => Promise<unknown>,
+): Promise<void> {
+  try {
+    response.status(status).json(await action());
+  } catch (error) {
+    next(error);
+  }
+}
 
 export const requestLogger: RequestHandler = (request, response, next) => {
   const startedAt = Date.now();

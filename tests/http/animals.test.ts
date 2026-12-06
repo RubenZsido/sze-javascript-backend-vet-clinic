@@ -8,6 +8,7 @@ import type { DataSource } from "typeorm";
 
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
+import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-booked-slot-reader.js";
 import { ensureDemoOwner } from "../../src/infrastructure/database/ensure-demo-owner.js";
 import { TypeOrmAnimalRepository } from "../../src/infrastructure/database/typeorm-animal-repository.js";
 
@@ -20,7 +21,11 @@ describe("Animals CRUD /api/v1/animals", () => {
     dataSource = await initializeDatabase();
     defaultOwnerId = await ensureDemoOwner(dataSource);
     const repository = new TypeOrmAnimalRepository(dataSource);
-    app = createApp({ animalRepository: repository, defaultOwnerId });
+    app = createApp({
+      animalRepository: repository,
+      bookedSlotReader: new EmptyBookedSlotReader(),
+      defaultOwnerId,
+    });
   });
 
   beforeEach(async () => {

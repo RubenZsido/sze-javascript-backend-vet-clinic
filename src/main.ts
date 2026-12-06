@@ -8,47 +8,34 @@ import { createAppointmentsRouter } from "./api/appointments-router.js";
 import { errorHandler, requestLogger } from "./api/middleware.js";
 import type { IAnimalRepository } from "./application/animal-repository.js";
 import type { IBookedSlotReader } from "./application/booked-slot-reader.js";
-import { EmptyBookedSlotReader } from "./infrastructure/database/empty-booked-slot-reader.js";
 import { initializeDatabase } from "./infrastructure/database/data-source.js";
 import { ensureDemoOwner } from "./infrastructure/database/ensure-demo-owner.js";
 import { TypeOrmAnimalRepository } from "./infrastructure/database/typeorm-animal-repository.js";
 import { TypeOrmBookedSlotReader } from "./infrastructure/database/typeorm-booked-slot-reader.js";
 
 export type AppDependencies = {
-  bookedSlotReader?: IBookedSlotReader;
-  animalRepository?: IAnimalRepository;
+  bookedSlotReader: IBookedSlotReader;
+  animalRepository: IAnimalRepository;
   // Temporary owner for POST /animals until JWT auth.
-  defaultOwnerId?: number;
+  defaultOwnerId: number;
 };
 
-export function createApp(dependencies: AppDependencies = {}): express.Express {
+export function createApp(dependencies: AppDependencies): express.Express {
   const app = express();
 
   app.use(express.json());
   app.use(requestLogger);
 
-  // Animals CRUD needs a repository; slot tests can omit it.
-  if (dependencies.animalRepository) {
-    app.use(
-      createAnimalsRouter({
-        animalRepository: dependencies.animalRepository,
-        ...(dependencies.defaultOwnerId !== undefined
-          ? { defaultOwnerId: dependencies.defaultOwnerId }
-          : {}),
-      }),
-    );
-  }
   app.use(
-    createAppointmentsRouter(
-      dependencies.bookedSlotReader ?? new EmptyBookedSlotReader(),
-    ),
+    createAnimalsRouter({
+      animalRepository: dependencies.animalRepository,
+      defaultOwnerId: dependencies.defaultOwnerId,
+    }),
   );
+  app.use(createAppointmentsRouter(dependencies.bookedSlotReader));
   app.use(errorHandler);
   return app;
 }
-
-// Slot HTTP tests import this singleton without connecting to Postgres.
-export const app = createApp();
 
 async function bootstrap(): Promise<void> {
   const dataSource = await initializeDatabase();

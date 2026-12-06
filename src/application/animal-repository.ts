@@ -1,3 +1,4 @@
+import type { AnimalSpecies, AnimalStatusDto } from "../communication/dto/animal.dto.js";
 import type { AnimalRecord } from "../communication/records/animal.record.js";
 
 export type { AnimalRecord };
@@ -5,20 +6,20 @@ export type { AnimalRecord };
 export type AnimalCreateData = {
   ownerId: number;
   name: string;
-  species: string;
+  species: AnimalSpecies;
   breed: string | null;
   birthDate: string | null;
   notes: string | null;
-  status: string;
+  status: AnimalStatusDto;
 };
 
 export type AnimalUpdateData = Partial<{
   name: string;
-  species: string;
+  species: AnimalSpecies;
   breed: string | null;
   birthDate: string | null;
   notes: string | null;
-  status: string;
+  status: AnimalStatusDto;
 }>;
 
 export interface IAnimalRepository {

@@ -15,7 +15,6 @@ export class GetAppointmentSlots {
       throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD format.");
     }
 
-    // Generate clinic-local candidate slots, then drop booked ones.
     const candidates = this.slotPolicy.getSlotsForDate(date);
     if (candidates.length === 0) {
       return toAppointmentSlotsDto(date, []);
