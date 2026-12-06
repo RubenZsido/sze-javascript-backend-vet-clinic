@@ -1,7 +1,3 @@
-/**
- * Animals routes: controller -> service -> repository wiring for the main resource.
- */
-
 import { Router } from "express";
 
 import { AnimalService } from "../application/animal-service.js";
@@ -10,7 +6,7 @@ import { AnimalsController } from "./animals-controller.js";
 
 export type AnimalsRouterDeps = {
   animalRepository: IAnimalRepository;
-  /** Owner used for POST until auth middleware exists. */
+  // Owner used for POST until auth middleware exists.
   defaultOwnerId?: number;
 };
 

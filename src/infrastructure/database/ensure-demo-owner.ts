@@ -1,7 +1,3 @@
-/**
- * Ensures a demo owner user exists so animal FK inserts work before auth (task 7).
- */
-
 import type { DataSource } from "typeorm";
 
 import { UserEntity } from "./entities/user.entity.js";
@@ -9,7 +5,7 @@ import { UserRole } from "./enums.js";
 
 const DEMO_EMAIL = "demo@vet.local";
 
-/** Finds or creates the temporary demo owner and returns their id. */
+// Temporary demo owner so animal FK inserts work before auth (task 7).
 export async function ensureDemoOwner(dataSource: DataSource): Promise<number> {
   const users = dataSource.getRepository(UserEntity);
   const existing = await users.findOne({ where: { email: DEMO_EMAIL } });

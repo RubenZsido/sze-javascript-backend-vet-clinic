@@ -1,4 +1,3 @@
-/** Postgres / TypeORM enums matching docs/db/schema.dbml. */
 export enum UserRole {
   User = "user",
   Admin = "admin",

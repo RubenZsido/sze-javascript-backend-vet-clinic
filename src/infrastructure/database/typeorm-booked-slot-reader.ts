@@ -4,7 +4,6 @@ import type { IBookedSlotReader } from "../../application/booked-slot-reader.js"
 import { AppointmentEntity } from "./entities/appointment.entity.js";
 import { AppointmentStatus } from "./enums.js";
 
-/** Loads booked starts_at values from PostgreSQL. */
 export class TypeOrmBookedSlotReader implements IBookedSlotReader {
   public constructor(private readonly dataSource: DataSource) {}
 

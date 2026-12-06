@@ -1,8 +1,3 @@
-/**
- * TypeORM adapter for IAnimalRepository.
- * Converts AnimalEntity rows into plain AnimalRecord values.
- */
-
 import type { DataSource, Repository } from "typeorm";
 
 import type {
@@ -63,7 +58,6 @@ export class TypeOrmAnimalRepository implements IAnimalRepository {
   }
 }
 
-/** Entity -> plain record (no TypeORM metadata leaks upward). */
 function toRecord(entity: AnimalEntity): AnimalRecord {
   return {
     id: entity.id,

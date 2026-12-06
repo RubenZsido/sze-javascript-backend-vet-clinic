@@ -1,14 +1,8 @@
-/**
- * Shared Express middleware: request logger + central error handler.
- * express.json() stays in createApp (built-in body parser).
- */
-
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
 import { AppError } from "../application/app-error.js";
 import { DomainError } from "../application/domain-error.js";
 
-/** Logs method, URL, status and duration after the response finishes. */
 export const requestLogger: RequestHandler = (request, response, next) => {
   const startedAt = Date.now();
 
@@ -27,9 +21,7 @@ export const requestLogger: RequestHandler = (request, response, next) => {
   next();
 };
 
-/** Unified { error: { code, message } } responses for domain and unexpected errors. */
 export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
-  // AppError carries an explicit HTTP status (404 / 422 / …).
   if (error instanceof AppError) {
     response.status(error.statusCode).json({
       error: { code: error.code, message: error.message },

@@ -1,7 +1,3 @@
-/**
- * Appointments routes: controller -> use case wiring (slots for now).
- */
-
 import { Router } from "express";
 
 import type { IBookedSlotReader } from "../application/booked-slot-reader.js";

@@ -1,8 +1,3 @@
-/**
- * Plain animal row for Communication mappers.
- * Adapters map entities here; mappers map this to AnimalDto.
- */
-
 export type AnimalRecord = {
   id: number;
   ownerId: number;

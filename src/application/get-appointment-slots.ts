@@ -10,7 +10,6 @@ export class GetAppointmentSlots {
     private readonly slotPolicy: SlotPolicy = new SlotPolicy(),
   ) {}
 
-  /** Accepts raw query value; DomainError on missing/invalid date. */
   public async execute(date: unknown): Promise<AppointmentSlotsDto> {
     if (typeof date !== "string") {
       throw new DomainError("INVALID_DATE", "Date must use YYYY-MM-DD format.");

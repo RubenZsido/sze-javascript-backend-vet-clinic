@@ -17,7 +17,7 @@ import { TypeOrmBookedSlotReader } from "./infrastructure/database/typeorm-booke
 export type AppDependencies = {
   bookedSlotReader?: IBookedSlotReader;
   animalRepository?: IAnimalRepository;
-  /** Temporary owner for POST /animals until JWT auth. */
+  // Temporary owner for POST /animals until JWT auth.
   defaultOwnerId?: number;
 };
 
@@ -27,18 +27,17 @@ export function createApp(dependencies: AppDependencies = {}): express.Express {
   app.use(express.json());
   app.use(requestLogger);
 
-  // Animals CRUD needs a real repository (TypeORM). Slot tests can omit it.
+  // Animals CRUD needs a repository; slot tests can omit it.
   if (dependencies.animalRepository) {
-    const animalsDeps: {
-      animalRepository: IAnimalRepository;
-      defaultOwnerId?: number;
-    } = { animalRepository: dependencies.animalRepository };
-    if (dependencies.defaultOwnerId !== undefined) {
-      animalsDeps.defaultOwnerId = dependencies.defaultOwnerId;
-    }
-    app.use(createAnimalsRouter(animalsDeps));
+    app.use(
+      createAnimalsRouter({
+        animalRepository: dependencies.animalRepository,
+        ...(dependencies.defaultOwnerId !== undefined
+          ? { defaultOwnerId: dependencies.defaultOwnerId }
+          : {}),
+      }),
+    );
   }
-  // Composition root picks the adapter (Empty for DB-free slot tests).
   app.use(
     createAppointmentsRouter(
       dependencies.bookedSlotReader ?? new EmptyBookedSlotReader(),

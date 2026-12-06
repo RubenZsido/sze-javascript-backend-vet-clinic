@@ -1,12 +1,6 @@
-/**
- * AnimalMapper: persistence record -> AnimalDto.
- * Controllers only return the DTO — never AnimalEntity.
- */
-
 import type { AnimalDto, AnimalSpecies, AnimalStatusDto } from "../dto/animal.dto.js";
 import type { AnimalRecord } from "../records/animal.record.js";
 
-/** Maps one animal record to the public response shape. */
 export function toAnimalDto(animal: AnimalRecord): AnimalDto {
   return {
     id: animal.id,
@@ -21,7 +15,6 @@ export function toAnimalDto(animal: AnimalRecord): AnimalDto {
   };
 }
 
-/** Maps a list for GET /animals. */
 export function toAnimalDtoList(animals: AnimalRecord[]): AnimalDto[] {
   return animals.map(toAnimalDto);
 }

@@ -12,7 +12,6 @@ import {
 const DEFAULT_DATABASE_URL =
   "postgresql://postgres:postgres@localhost:55432/vet_clinic";
 
-/** Builds a Postgres DataSource for the vet clinic schema. */
 export function createDataSource(databaseUrl: string): DataSource {
   return new DataSource({
     type: "postgres",
@@ -25,7 +24,6 @@ export function createDataSource(databaseUrl: string): DataSource {
   });
 }
 
-/** Connects and lets synchronize create the four entity tables. */
 export async function initializeDatabase(
   databaseUrl = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL,
 ): Promise<DataSource> {

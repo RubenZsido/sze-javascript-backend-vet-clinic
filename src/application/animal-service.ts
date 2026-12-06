@@ -1,8 +1,3 @@
-/**
- * AnimalService: main-resource CRUD use cases.
- * Validates input, talks to IAnimalRepository, returns DTOs via mapper.
- */
-
 import {
   ANIMAL_SPECIES,
   ANIMAL_STATUSES,
@@ -21,12 +16,10 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export class AnimalService {
   public constructor(private readonly animals: IAnimalRepository) {}
 
-  /** GET /animals — full list as AnimalDto[]. */
   public async list(): Promise<AnimalDto[]> {
     return toAnimalDtoList(await this.animals.findAll());
   }
 
-  /** GET /animals/:id */
   public async getById(id: number): Promise<AnimalDto> {
     const animal = await this.animals.findById(id);
     if (!animal) {
@@ -35,7 +28,7 @@ export class AnimalService {
     return toAnimalDto(animal);
   }
 
-  /** POST /animals — required name + species; ownerId until auth lands (task 7). */
+  // ownerId is temporary until JWT auth (task 7).
   public async create(ownerId: number, body: unknown): Promise<AnimalDto> {
     const dto = parseCreateDto(body);
     const created = await this.animals.create({
@@ -50,7 +43,6 @@ export class AnimalService {
     return toAnimalDto(created);
   }
 
-  /** PATCH /animals/:id */
   public async update(id: number, body: unknown): Promise<AnimalDto> {
     const dto = parseUpdateDto(body);
     const updated = await this.animals.update(id, {
@@ -67,7 +59,7 @@ export class AnimalService {
     return toAnimalDto(updated);
   }
 
-  /** DELETE /animals/:id — soft delete to inactive; returns AnimalDto (Bruno). */
+  // Soft delete -> inactive; Bruno expects AnimalDto back.
   public async remove(id: number): Promise<AnimalDto> {
     const updated = await this.animals.update(id, { status: "inactive" });
     if (!updated) {
@@ -77,7 +69,6 @@ export class AnimalService {
   }
 }
 
-/** Validates POST body: required non-empty name + valid species. */
 function parseCreateDto(body: unknown): AnimalCreateDto {
   const data = asRecord(body);
   return {
@@ -89,7 +80,6 @@ function parseCreateDto(body: unknown): AnimalCreateDto {
   };
 }
 
-/** Validates PATCH body: every present field must be valid. */
 function parseUpdateDto(body: unknown): AnimalUpdateDto {
   const data = asRecord(body);
   const dto: AnimalUpdateDto = {};

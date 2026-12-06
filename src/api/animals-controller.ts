@@ -1,8 +1,3 @@
-/**
- * AnimalsController: HTTP <-> AnimalService.
- * No business rules here — only params, status codes, and DTO responses.
- */
-
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
@@ -11,7 +6,7 @@ import { ValidationError } from "../application/app-error.js";
 export class AnimalsController {
   public constructor(
     private readonly animals: AnimalService,
-    /** Temporary until JWT auth (task 7): every create uses this owner. */
+    // Temporary until JWT auth (task 7).
     private readonly defaultOwnerId: number,
   ) {}
 
@@ -54,7 +49,6 @@ export class AnimalsController {
   }
 }
 
-/** :id must be a positive integer. */
 function idOf(request: Request): number {
   const raw = request.params.id;
   const id = typeof raw === "string" ? Number(raw) : Number.NaN;
