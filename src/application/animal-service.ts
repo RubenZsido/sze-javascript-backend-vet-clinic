@@ -8,31 +8,36 @@ import {
   type AnimalUpdateDto,
 } from "../communication/dto/animal.dto.js";
 import { toAnimalDto, toAnimalDtoList } from "../communication/mappers/animal.mapper.js";
-import { NotFoundError, ValidationError } from "./app-error.js";
+import { ForbiddenError, NotFoundError, ValidationError } from "./app-error.js";
 import type { IAnimalRepository } from "./animal-repository.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+export type Actor = {
+  userId: number;
+  role: "user" | "admin";
+};
+
 export class AnimalService {
   public constructor(private readonly animals: IAnimalRepository) {}
 
-  public async list(): Promise<AnimalDto[]> {
-    return toAnimalDtoList(await this.animals.findAll());
+  public async list(actor: Actor): Promise<AnimalDto[]> {
+    const rows =
+      actor.role === "admin"
+        ? await this.animals.findAll()
+        : await this.animals.findByOwnerId(actor.userId);
+    return toAnimalDtoList(rows);
   }
 
-  public async getById(id: number): Promise<AnimalDto> {
-    const animal = await this.animals.findById(id);
-    if (!animal) {
-      throw new NotFoundError("Animal");
-    }
+  public async getById(actor: Actor, id: number): Promise<AnimalDto> {
+    const animal = await this.requireAccessible(actor, id);
     return toAnimalDto(animal);
   }
 
-  // ownerId is temporary until JWT auth (task 7).
-  public async create(ownerId: number, body: unknown): Promise<AnimalDto> {
+  public async create(actor: Actor, body: unknown): Promise<AnimalDto> {
     const dto = parseCreateDto(body);
     const created = await this.animals.create({
-      ownerId,
+      ownerId: actor.userId,
       name: dto.name,
       species: dto.species,
       breed: dto.breed ?? null,
@@ -43,8 +48,9 @@ export class AnimalService {
     return toAnimalDto(created);
   }
 
-  public async update(id: number, body: unknown): Promise<AnimalDto> {
-    const dto = parseUpdateDto(body);
+  public async update(actor: Actor, id: number, body: unknown): Promise<AnimalDto> {
+    await this.requireAccessible(actor, id);
+    const dto = parseUpdateDto(body, actor.role);
     const updated = await this.animals.update(id, dto);
     if (!updated) {
       throw new NotFoundError("Animal");
@@ -53,12 +59,24 @@ export class AnimalService {
   }
 
   // Soft delete -> inactive; Bruno expects AnimalDto back.
-  public async remove(id: number): Promise<AnimalDto> {
+  public async remove(actor: Actor, id: number): Promise<AnimalDto> {
+    await this.requireAccessible(actor, id);
     const updated = await this.animals.update(id, { status: "inactive" });
     if (!updated) {
       throw new NotFoundError("Animal");
     }
     return toAnimalDto(updated);
+  }
+
+  private async requireAccessible(actor: Actor, id: number) {
+    const animal = await this.animals.findById(id);
+    if (!animal) {
+      throw new NotFoundError("Animal");
+    }
+    if (actor.role !== "admin" && animal.ownerId !== actor.userId) {
+      throw new ForbiddenError("You do not own this animal.");
+    }
+    return animal;
   }
 }
 
@@ -73,7 +91,7 @@ function parseCreateDto(body: unknown): AnimalCreateDto {
   };
 }
 
-function parseUpdateDto(body: unknown): AnimalUpdateDto {
+function parseUpdateDto(body: unknown, role: Actor["role"]): AnimalUpdateDto {
   const data = asRecord(body);
   const dto: AnimalUpdateDto = {};
 
@@ -81,8 +99,15 @@ function parseUpdateDto(body: unknown): AnimalUpdateDto {
   if ("species" in data) dto.species = requiredSpecies(data.species);
   if ("breed" in data) dto.breed = optionalString(data, "breed", 120);
   if ("birthDate" in data) dto.birthDate = optionalBirthDate(data.birthDate);
-  if ("notes" in data) dto.notes = optionalString(data, "notes", 2000);
-  if ("status" in data) dto.status = requiredStatus(data.status);
+
+  // notes/status are admin-only per feladat-5
+  if ("notes" in data || "status" in data) {
+    if (role !== "admin") {
+      throw new ForbiddenError("Only admin can change notes or status.");
+    }
+    if ("notes" in data) dto.notes = optionalString(data, "notes", 2000);
+    if ("status" in data) dto.status = requiredStatus(data.status);
+  }
 
   return dto;
 }

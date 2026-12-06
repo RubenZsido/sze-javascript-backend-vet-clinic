@@ -12,3 +12,5 @@
 #include "tasks/feladat-4.typ"
 #pagebreak()
 #include "tasks/feladat-5.typ"
+#pagebreak()
+#include "tasks/feladat-7.typ"

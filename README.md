@@ -2,22 +2,23 @@
 
 ## Indítás
 
-1. Másold az `.env.example` fájlt `.env` névre, és töltsd ki a változókat.
+1. Másold az `.env.example` fájlt `.env` névre, és töltsd ki a változókat (`JWT_SECRET`, `JWT_EXPIRES_IN=1h`).
 2. `docker compose up -d`
 3. `npm install`
 4. `npm run dev`
 
 A szerver a `PORT` környezeti változó szerinti porton indul (alapértelmezés: `3000`).
 
+## Auth
+
+- `POST /api/v1/auth/register` és `POST /api/v1/auth/login` → `{ accessToken, user }`
+- Védett végpontok: `Authorization: Bearer <accessToken>`
+- Indításkor seed admin: `admin@example.com` / `AdminPass123!`
+
 ## Fő erőforrás (animals)
 
-CRUD végpontok: `GET/POST /api/v1/animals`, `GET/PATCH/DELETE /api/v1/animals/:id`.
+CRUD végpontok: `GET/POST /api/v1/animals`, `GET/PATCH/DELETE /api/v1/animals/:id` (JWT kötelező).
 A válasz mindig `AnimalDto` (mapper), sosem az entitás. A törlés logikai (`status: inactive`).
-
-## Tesztfelhasználó
-
-Indításkor létrejön egy ideiglenes demo gazda (`demo@vet.local`), amíg az auth (JWT) nincs kész.
-Bejelentkezés még nincs — a `POST /animals` erre a demo ownerre ír.
 
 ## Megjegyzés
 

@@ -2,12 +2,23 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import type { IAnimalRepository } from "../../src/application/animal-repository.js";
+import type { IUserRepository } from "../../src/application/user-repository.js";
 import { createApp } from "../../src/main.js";
 import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-booked-slot-reader.js";
 
 const unusedAnimals: IAnimalRepository = {
   findAll: async () => [],
+  findByOwnerId: async () => [],
   findById: async () => null,
+  create: async () => {
+    throw new Error("unused");
+  },
+  update: async () => null,
+};
+
+const unusedUsers: IUserRepository = {
+  findById: async () => null,
+  findByEmail: async () => null,
   create: async () => {
     throw new Error("unused");
   },
@@ -17,7 +28,7 @@ const unusedAnimals: IAnimalRepository = {
 const app = createApp({
   bookedSlotReader: new EmptyBookedSlotReader(),
   animalRepository: unusedAnimals,
-  defaultOwnerId: 1,
+  userRepository: unusedUsers,
 });
 
 describe("GET /api/v1/slots", () => {

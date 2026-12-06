@@ -21,6 +21,14 @@ export class TypeOrmAnimalRepository implements IAnimalRepository {
     return rows.map(toRecord);
   }
 
+  public async findByOwnerId(ownerId: number): Promise<AnimalRecord[]> {
+    const rows = await this.repo.find({
+      where: { ownerId },
+      order: { id: "ASC" },
+    });
+    return rows.map(toRecord);
+  }
+
   public async findById(id: number): Promise<AnimalRecord | null> {
     const row = await this.repo.findOne({ where: { id } });
     return row ? toRecord(row) : null;

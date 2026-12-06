@@ -2,37 +2,42 @@ import type { Request, RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
 import { ValidationError } from "../application/app-error.js";
-import { sendJson } from "./middleware.js";
+import { authOf, sendJson } from "./middleware.js";
 
 export class AnimalsController {
-  public constructor(
-    private readonly animals: AnimalService,
-    // Temporary until JWT auth (task 7).
-    private readonly defaultOwnerId: number,
-  ) {}
+  public constructor(private readonly animals: AnimalService) {}
 
-  public list: RequestHandler = async (_request, response, next) => {
-    await sendJson(response, next, 200, () => this.animals.list());
+  public list: RequestHandler = async (request, response, next) => {
+    const auth = authOf(request);
+    await sendJson(response, next, 200, () => this.animals.list(auth));
   };
 
   public getById: RequestHandler = async (request, response, next) => {
-    await sendJson(response, next, 200, () => this.animals.getById(idOf(request)));
+    const auth = authOf(request);
+    await sendJson(response, next, 200, () =>
+      this.animals.getById(auth, idOf(request)),
+    );
   };
 
   public create: RequestHandler = async (request, response, next) => {
+    const auth = authOf(request);
     await sendJson(response, next, 201, () =>
-      this.animals.create(this.defaultOwnerId, request.body),
+      this.animals.create(auth, request.body),
     );
   };
 
   public update: RequestHandler = async (request, response, next) => {
+    const auth = authOf(request);
     await sendJson(response, next, 200, () =>
-      this.animals.update(idOf(request), request.body),
+      this.animals.update(auth, idOf(request), request.body),
     );
   };
 
   public remove: RequestHandler = async (request, response, next) => {
-    await sendJson(response, next, 200, () => this.animals.remove(idOf(request)));
+    const auth = authOf(request);
+    await sendJson(response, next, 200, () =>
+      this.animals.remove(auth, idOf(request)),
+    );
   };
 }
 

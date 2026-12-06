@@ -24,6 +24,7 @@ export type AnimalUpdateData = Partial<{
 
 export interface IAnimalRepository {
   findAll(): Promise<AnimalRecord[]>;
+  findByOwnerId(ownerId: number): Promise<AnimalRecord[]>;
   findById(id: number): Promise<AnimalRecord | null>;
   create(data: AnimalCreateData): Promise<AnimalRecord>;
   update(id: number, data: AnimalUpdateData): Promise<AnimalRecord | null>;

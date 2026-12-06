@@ -1,7 +1,15 @@
-import type { ErrorRequestHandler, NextFunction, RequestHandler, Response } from "express";
+import type {
+  ErrorRequestHandler,
+  NextFunction,
+  Request,
+  RequestHandler,
+  Response,
+} from "express";
 
-import { AppError } from "../application/app-error.js";
+import { AppError, ForbiddenError, UnauthorizedError } from "../application/app-error.js";
 import { DomainError } from "../application/domain-error.js";
+import { verifyAccessToken } from "../application/jwt.js";
+import type { AuthUser, AuthenticatedRequest } from "./auth-types.js";
 
 export async function sendJson(
   response: Response,
@@ -14,6 +22,50 @@ export async function sendJson(
   } catch (error) {
     next(error);
   }
+}
+
+/** Require valid Bearer JWT; attach request.auth. */
+export const authMiddleware: RequestHandler = (request, _response, next) => {
+  try {
+    const header = request.header("authorization");
+    if (!header || !header.startsWith("Bearer ")) {
+      throw new UnauthorizedError("Missing Bearer token.");
+    }
+    const token = header.slice("Bearer ".length).trim();
+    if (!token) {
+      throw new UnauthorizedError("Missing Bearer token.");
+    }
+
+    const payload = verifyAccessToken(token);
+    (request as AuthenticatedRequest).auth = {
+      userId: payload.sub,
+      role: payload.role,
+    } satisfies AuthUser;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+/** Require admin role after authMiddleware. */
+export const requireAdmin: RequestHandler = (request, _response, next) => {
+  try {
+    const auth = (request as AuthenticatedRequest).auth;
+    if (!auth || auth.role !== "admin") {
+      throw new ForbiddenError("Admin role required.");
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export function authOf(request: Request): AuthUser {
+  const auth = (request as AuthenticatedRequest).auth;
+  if (!auth) {
+    throw new UnauthorizedError("Authentication required.");
+  }
+  return auth;
 }
 
 export const requestLogger: RequestHandler = (request, response, next) => {

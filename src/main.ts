@@ -5,19 +5,22 @@ import express from "express";
 
 import { createAnimalsRouter } from "./api/animals-router.js";
 import { createAppointmentsRouter } from "./api/appointments-router.js";
+import { createAuthRouter } from "./api/auth-router.js";
+import { createUsersRouter } from "./api/users-router.js";
 import { errorHandler, requestLogger } from "./api/middleware.js";
 import type { IAnimalRepository } from "./application/animal-repository.js";
 import type { IBookedSlotReader } from "./application/booked-slot-reader.js";
+import type { IUserRepository } from "./application/user-repository.js";
 import { initializeDatabase } from "./infrastructure/database/data-source.js";
-import { ensureDemoOwner } from "./infrastructure/database/ensure-demo-owner.js";
+import { ensureSeedUsers } from "./infrastructure/database/ensure-seed-users.js";
 import { TypeOrmAnimalRepository } from "./infrastructure/database/typeorm-animal-repository.js";
 import { TypeOrmBookedSlotReader } from "./infrastructure/database/typeorm-booked-slot-reader.js";
+import { TypeOrmUserRepository } from "./infrastructure/database/typeorm-user-repository.js";
 
 export type AppDependencies = {
   bookedSlotReader: IBookedSlotReader;
   animalRepository: IAnimalRepository;
-  // Temporary owner for POST /animals until JWT auth.
-  defaultOwnerId: number;
+  userRepository: IUserRepository;
 };
 
 export function createApp(dependencies: AppDependencies): express.Express {
@@ -26,12 +29,9 @@ export function createApp(dependencies: AppDependencies): express.Express {
   app.use(express.json());
   app.use(requestLogger);
 
-  app.use(
-    createAnimalsRouter({
-      animalRepository: dependencies.animalRepository,
-      defaultOwnerId: dependencies.defaultOwnerId,
-    }),
-  );
+  app.use(createAuthRouter(dependencies.userRepository));
+  app.use(createUsersRouter(dependencies.userRepository));
+  app.use(createAnimalsRouter({ animalRepository: dependencies.animalRepository }));
   app.use(createAppointmentsRouter(dependencies.bookedSlotReader));
   app.use(errorHandler);
   return app;
@@ -39,10 +39,11 @@ export function createApp(dependencies: AppDependencies): express.Express {
 
 async function bootstrap(): Promise<void> {
   const dataSource = await initializeDatabase();
-  const defaultOwnerId = await ensureDemoOwner(dataSource);
+  await ensureSeedUsers(dataSource);
   const animalRepository = new TypeOrmAnimalRepository(dataSource);
+  const userRepository = new TypeOrmUserRepository(dataSource);
   const bookedSlotReader = new TypeOrmBookedSlotReader(dataSource);
-  const server = createApp({ animalRepository, bookedSlotReader, defaultOwnerId });
+  const server = createApp({ animalRepository, userRepository, bookedSlotReader });
   const port = Number(process.env.PORT ?? 3000);
   server.listen(port, () => {
     console.log(`Vet clinic API listening on port ${port}`);
