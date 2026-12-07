@@ -1,6 +1,6 @@
 import {
-  ANIMAL_SPECIES,
-  ANIMAL_STATUSES,
+  isAnimalSpecies,
+  isAnimalStatusDto,
   type AnimalCreateDto,
   type AnimalDto,
   type AnimalSpecies,
@@ -19,7 +19,7 @@ export type Actor = {
 };
 
 export class AnimalService {
-  public constructor(private readonly animals: IAnimalRepository) {}
+  public constructor(private readonly animals: IAnimalRepository) { }
 
   public async list(actor: Actor): Promise<AnimalDto[]> {
     const rows =
@@ -130,17 +130,17 @@ function requiredName(value: unknown): string {
 }
 
 function requiredSpecies(value: unknown): AnimalSpecies {
-  if (typeof value !== "string" || !ANIMAL_SPECIES.includes(value as AnimalSpecies)) {
+  if (typeof value !== "string" || !isAnimalSpecies(value)) {
     throw new ValidationError("species must be one of: dog, cat, other.");
   }
-  return value as AnimalSpecies;
+  return value;
 }
 
 function requiredStatus(value: unknown): AnimalStatusDto {
-  if (typeof value !== "string" || !ANIMAL_STATUSES.includes(value as AnimalStatusDto)) {
+  if (typeof value !== "string" || !isAnimalStatusDto(value)) {
     throw new ValidationError("status must be one of: active, inactive, deceased.");
   }
-  return value as AnimalStatusDto;
+  return value;
 }
 
 function optionalString(
