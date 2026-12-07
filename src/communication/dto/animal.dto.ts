@@ -1,15 +1,15 @@
 export const ANIMAL_SPECIES = ["dog", "cat", "other"] as const;
 export type AnimalSpecies = (typeof ANIMAL_SPECIES)[number];
 
-export function isAnimalSpecies(value: string): value is AnimalSpecies {
-  return (ANIMAL_SPECIES as readonly string[]).includes(value);
+export function isAnimalSpecies(value: unknown): value is AnimalSpecies {
+  return typeof value === "string" && (ANIMAL_SPECIES as readonly string[]).includes(value);
 }
 
 export const ANIMAL_STATUSES = ["active", "inactive", "deceased"] as const;
 export type AnimalStatusDto = (typeof ANIMAL_STATUSES)[number];
 
-export function isAnimalStatusDto(value: string): value is AnimalStatusDto {
-  return (ANIMAL_STATUSES as readonly string[]).includes(value);
+export function isAnimalStatusDto(value: unknown): value is AnimalStatusDto {
+  return typeof value === "string" && (ANIMAL_STATUSES as readonly string[]).includes(value);
 }
 
 export type AnimalCreateDto = {

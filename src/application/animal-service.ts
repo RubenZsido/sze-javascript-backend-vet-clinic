@@ -130,14 +130,14 @@ function requiredName(value: unknown): string {
 }
 
 function requiredSpecies(value: unknown): AnimalSpecies {
-  if (typeof value !== "string" || !isAnimalSpecies(value)) {
+  if (!isAnimalSpecies(value)) {
     throw new ValidationError("species must be one of: dog, cat, other.");
   }
   return value;
 }
 
 function requiredStatus(value: unknown): AnimalStatusDto {
-  if (typeof value !== "string" || !isAnimalStatusDto(value)) {
+  if (!isAnimalStatusDto(value)) {
     throw new ValidationError("status must be one of: active, inactive, deceased.");
   }
   return value;
