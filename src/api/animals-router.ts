@@ -2,15 +2,17 @@ import { Router } from "express";
 
 import { AnimalService } from "../application/animal-service.js";
 import type { IAnimalRepository } from "../application/animal-repository.js";
+import type { IAppointmentRepository } from "../application/appointment-repository.js";
 import { AnimalsController } from "./animals-controller.js";
 import { authMiddleware } from "./middleware.js";
 
 export type AnimalsRouterDeps = {
   animalRepository: IAnimalRepository;
+  appointmentRepository: IAppointmentRepository;
 };
 
 export function createAnimalsRouter(deps: AnimalsRouterDeps): Router {
-  const service = new AnimalService(deps.animalRepository);
+  const service = new AnimalService(deps.animalRepository, deps.appointmentRepository);
   const controller = new AnimalsController(service);
   const router = Router();
 

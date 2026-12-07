@@ -70,9 +70,14 @@ export function authOf(request: Request): AuthUser {
   return auth;
 }
 
+/** Validated positive-integer route param (422 otherwise). */
+export function paramOf(request: Request, name: string): number {
+  return parseInput(IdSchema, request.params[name]);
+}
+
 /** Validated positive-integer `:id` route param (422 otherwise). */
 export function idOf(request: Request): number {
-  return parseInput(IdSchema, request.params.id);
+  return paramOf(request, "id");
 }
 
 export const requestLogger: RequestHandler = (request, response, next) => {

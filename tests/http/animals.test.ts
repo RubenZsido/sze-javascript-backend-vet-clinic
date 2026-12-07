@@ -8,6 +8,7 @@ import type { DataSource } from "typeorm";
 
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
+import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
 import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-booked-slot-reader.js";
 import { ensureSeedUsers } from "../../src/infrastructure/database/ensure-seed-users.js";
 import { TypeOrmAnimalRepository } from "../../src/infrastructure/database/typeorm-animal-repository.js";
@@ -26,6 +27,7 @@ describe("Animals CRUD /api/v1/animals", () => {
       animalRepository: new TypeOrmAnimalRepository(dataSource),
       userRepository: new TypeOrmUserRepository(dataSource),
       bookedSlotReader: new EmptyBookedSlotReader(),
+      appointmentRepository: new EmptyAppointmentRepository(),
     });
 
     const email = `animal-owner-${Date.now()}@example.com`;

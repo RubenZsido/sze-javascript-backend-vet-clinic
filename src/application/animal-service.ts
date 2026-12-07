@@ -6,6 +6,7 @@ import {
 import { toAnimalDto, toAnimalDtoList } from "../communication/mappers/animal.mapper.js";
 import { ForbiddenError, NotFoundError } from "./app-error.js";
 import type { IAnimalRepository } from "./animal-repository.js";
+import type { IAppointmentRepository } from "./appointment-repository.js";
 import { parseInput } from "./validation.js";
 
 export type Actor = {
@@ -14,7 +15,10 @@ export type Actor = {
 };
 
 export class AnimalService {
-  public constructor(private readonly animals: IAnimalRepository) { }
+  public constructor(
+    private readonly animals: IAnimalRepository,
+    private readonly appointments: IAppointmentRepository,
+  ) {}
 
   public async list(actor: Actor): Promise<AnimalDto[]> {
     const rows =
@@ -56,6 +60,7 @@ export class AnimalService {
     if (!updated) {
       throw new NotFoundError("Animal");
     }
+    await this.cancelOpenBookings(updated);
     return toAnimalDto(updated);
   }
 
@@ -66,7 +71,15 @@ export class AnimalService {
     if (!updated) {
       throw new NotFoundError("Animal");
     }
+    await this.cancelOpenBookings(updated);
     return toAnimalDto(updated);
+  }
+
+  /** Booked visits with no treatments are cancelled when the animal is no longer active. */
+  private async cancelOpenBookings(animal: { id: number; status: string }): Promise<void> {
+    if (animal.status === "inactive" || animal.status === "deceased") {
+      await this.appointments.cancelOpenWithoutTreatments(animal.id);
+    }
   }
 
   private async requireAccessible(actor: Actor, id: number) {
