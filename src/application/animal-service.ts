@@ -1,18 +1,12 @@
 import {
-  isAnimalSpecies,
-  isAnimalStatusDto,
-  type AnimalCreateDto,
+  AnimalCreateSchema,
+  AnimalUpdateSchema,
   type AnimalDto,
-  type AnimalSpecies,
-  type AnimalStatusDto,
-  type AnimalUpdateDto,
 } from "../communication/dto/animal.dto.js";
 import { toAnimalDto, toAnimalDtoList } from "../communication/mappers/animal.mapper.js";
-import { ForbiddenError, NotFoundError, ValidationError } from "./app-error.js";
+import { ForbiddenError, NotFoundError } from "./app-error.js";
 import type { IAnimalRepository } from "./animal-repository.js";
-import { isRecord } from "./is-record.js";
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+import { parseInput } from "./validation.js";
 
 export type Actor = {
   userId: number;
@@ -36,7 +30,7 @@ export class AnimalService {
   }
 
   public async create(actor: Actor, body: unknown): Promise<AnimalDto> {
-    const dto = parseCreateDto(body);
+    const dto = parseInput(AnimalCreateSchema, body);
     const created = await this.animals.create({
       ownerId: actor.userId,
       name: dto.name,
@@ -51,7 +45,13 @@ export class AnimalService {
 
   public async update(actor: Actor, id: number, body: unknown): Promise<AnimalDto> {
     await this.requireAccessible(actor, id);
-    const dto = parseUpdateDto(body, actor.role);
+    const dto = parseInput(AnimalUpdateSchema, body);
+
+    // notes/status are admin-only per feladat-5 (null still counts as a change).
+    if (actor.role !== "admin" && (dto.notes !== undefined || dto.status !== undefined)) {
+      throw new ForbiddenError("Only admin can change notes or status.");
+    }
+
     const updated = await this.animals.update(id, dto);
     if (!updated) {
       throw new NotFoundError("Animal");
@@ -79,102 +79,4 @@ export class AnimalService {
     }
     return animal;
   }
-}
-
-function parseCreateDto(body: unknown): AnimalCreateDto {
-  if (!isRecord(body)) {
-    throw new ValidationError("Request body must be a JSON object.");
-  }
-  return {
-    name: requiredName(body.name),
-    species: requiredSpecies(body.species),
-    breed: optionalString(body, "breed", 120),
-    birthDate: optionalBirthDate(body.birthDate),
-    notes: optionalString(body, "notes", 2000),
-  };
-}
-
-function parseUpdateDto(body: unknown, role: Actor["role"]): AnimalUpdateDto {
-  if (!isRecord(body)) {
-    throw new ValidationError("Request body must be a JSON object.");
-  }
-  const dto: AnimalUpdateDto = {};
-
-  if ("name" in body) dto.name = requiredName(body.name);
-  if ("species" in body) dto.species = requiredSpecies(body.species);
-  if ("breed" in body) dto.breed = optionalString(body, "breed", 120);
-  if ("birthDate" in body) dto.birthDate = optionalBirthDate(body.birthDate);
-
-  // notes/status are admin-only per feladat-5
-  if ("notes" in body || "status" in body) {
-    if (role !== "admin") {
-      throw new ForbiddenError("Only admin can change notes or status.");
-    }
-    if ("notes" in body) dto.notes = optionalString(body, "notes", 2000);
-    if ("status" in body) dto.status = requiredStatus(body.status);
-  }
-
-  return dto;
-}
-
-function requiredName(value: unknown): string {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new ValidationError("name is required.");
-  }
-  if (value.trim().length > 120) {
-    throw new ValidationError("name must be at most 120 characters.");
-  }
-  return value.trim();
-}
-
-function requiredSpecies(value: unknown): AnimalSpecies {
-  if (!isAnimalSpecies(value)) {
-    throw new ValidationError("species must be one of: dog, cat, other.");
-  }
-  return value;
-}
-
-function requiredStatus(value: unknown): AnimalStatusDto {
-  if (!isAnimalStatusDto(value)) {
-    throw new ValidationError("status must be one of: active, inactive, deceased.");
-  }
-  return value;
-}
-
-function optionalString(
-  data: Record<string, unknown>,
-  key: string,
-  max: number,
-): string | null {
-  const value = data[key];
-  if (value === undefined || value === null || value === "") {
-    return null;
-  }
-  if (typeof value !== "string") {
-    throw new ValidationError(`${key} must be a string.`);
-  }
-  if (value.length > max) {
-    throw new ValidationError(`${key} must be at most ${max} characters.`);
-  }
-  return value;
-}
-
-function optionalBirthDate(value: unknown): string | null {
-  if (value === undefined || value === null || value === "") {
-    return null;
-  }
-  if (typeof value !== "string" || !DATE_RE.test(value)) {
-    throw new ValidationError("birthDate must use YYYY-MM-DD format.");
-  }
-  // Reject impossible calendar dates (e.g. 2026-02-30).
-  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  if (
-    parsed.getUTCFullYear() !== year ||
-    parsed.getUTCMonth() !== month - 1 ||
-    parsed.getUTCDate() !== day
-  ) {
-    throw new ValidationError("birthDate must be a valid calendar date.");
-  }
-  return value;
 }

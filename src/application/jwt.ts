@@ -1,12 +1,15 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
+import { z } from "zod";
 
-import { isUserRole, type UserRoleDto } from "../communication/dto/user.dto.js";
+import { UserRoleSchema } from "../communication/dto/user.dto.js";
 import { UnauthorizedError } from "./app-error.js";
 
-export type AccessTokenPayload = {
-  sub: number;
-  role: UserRoleDto;
-};
+// `sub` may come back as a string from the token, so coerce it.
+const AccessTokenPayloadSchema = z.object({
+  sub: z.coerce.number().int().positive(),
+  role: UserRoleSchema,
+});
+export type AccessTokenPayload = z.infer<typeof AccessTokenPayloadSchema>;
 
 /** Sign a short-lived access JWT (Bearer). */
 export function signAccessToken(payload: AccessTokenPayload): string {
@@ -22,20 +25,11 @@ export function signAccessToken(payload: AccessTokenPayload): string {
 /** Verify Bearer access JWT; throws UnauthorizedError on failure. */
 export function verifyAccessToken(token: string): AccessTokenPayload {
   try {
-    const decoded = jwt.verify(token, requireJwtSecret());
-    if (typeof decoded !== "object" || decoded === null) {
+    const parsed = AccessTokenPayloadSchema.safeParse(jwt.verify(token, requireJwtSecret()));
+    if (!parsed.success) {
       throw new UnauthorizedError("Invalid access token.");
     }
-
-    const subRaw = (decoded as jwt.JwtPayload).sub;
-    const role = (decoded as jwt.JwtPayload).role;
-    const sub = typeof subRaw === "string" ? Number(subRaw) : Number(subRaw);
-
-    if (!Number.isInteger(sub) || sub < 1 || !isUserRole(role)) {
-      throw new UnauthorizedError("Invalid access token.");
-    }
-
-    return { sub, role };
+    return parsed.data;
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       throw error;

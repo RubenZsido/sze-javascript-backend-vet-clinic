@@ -9,6 +9,8 @@ import type {
 import { AppError, ForbiddenError, UnauthorizedError } from "../application/app-error.js";
 import { DomainError } from "../application/domain-error.js";
 import { verifyAccessToken } from "../application/jwt.js";
+import { parseInput } from "../application/validation.js";
+import { IdSchema } from "../communication/dto/common.dto.js";
 import type { AuthUser, AuthenticatedRequest } from "./auth-types.js";
 
 export async function sendJson(
@@ -66,6 +68,11 @@ export function authOf(request: Request): AuthUser {
     throw new UnauthorizedError("Authentication required.");
   }
   return auth;
+}
+
+/** Validated positive-integer `:id` route param (422 otherwise). */
+export function idOf(request: Request): number {
+  return parseInput(IdSchema, request.params.id);
 }
 
 export const requestLogger: RequestHandler = (request, response, next) => {

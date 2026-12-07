@@ -1,25 +1,31 @@
-export type UserRoleDto = "user" | "admin";
+import { z } from "zod";
 
-export function isUserRole(value: unknown): value is UserRoleDto {
-  return value === "user" || value === "admin";
-}
+import { nameField, optionalText } from "./common.dto.js";
 
-export type RegisterDto = {
-  email: string;
-  password: string;
-  name: string;
-  phone?: string | null;
-};
+export const UserRoleSchema = z.enum(["user", "admin"]);
+export type UserRoleDto = z.infer<typeof UserRoleSchema>;
 
-export type LoginDto = {
-  email: string;
-  password: string;
-};
+// Normalised before the format check so " A@B.hu " is accepted as "a@b.hu".
+const emailField = z.string().trim().toLowerCase().pipe(z.email().max(255));
+// bcrypt ignores bytes past 72, so cap it.
+const passwordField = z.string().min(8).max(72);
 
-export type UserUpdateDto = {
-  name?: string;
-  phone?: string | null;
-};
+export const RegisterSchema = z.object({
+  email: emailField,
+  password: passwordField,
+  name: nameField,
+  phone: optionalText(40),
+});
+export type RegisterDto = z.infer<typeof RegisterSchema>;
+
+export const LoginSchema = z.object({ email: emailField, password: passwordField });
+export type LoginDto = z.infer<typeof LoginSchema>;
+
+export const UserUpdateSchema = z.object({
+  name: nameField.optional(),
+  phone: optionalText(40),
+});
+export type UserUpdateDto = z.infer<typeof UserUpdateSchema>;
 
 export type UserDto = {
   id: number;

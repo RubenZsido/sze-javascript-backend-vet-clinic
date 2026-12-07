@@ -1,8 +1,7 @@
-import type { Request, RequestHandler } from "express";
+import type { RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
-import { ValidationError } from "../application/app-error.js";
-import { authOf, sendJson } from "./middleware.js";
+import { authOf, idOf, sendJson } from "./middleware.js";
 
 export class AnimalsController {
   public constructor(private readonly animals: AnimalService) {}
@@ -39,13 +38,4 @@ export class AnimalsController {
       this.animals.remove(auth, idOf(request)),
     );
   };
-}
-
-function idOf(request: Request): number {
-  const raw = request.params.id;
-  const id = typeof raw === "string" ? Number(raw) : Number.NaN;
-  if (!Number.isInteger(id) || id < 1) {
-    throw new ValidationError("id must be a positive integer.");
-  }
-  return id;
 }

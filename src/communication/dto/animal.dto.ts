@@ -1,31 +1,28 @@
-export type AnimalSpecies = "dog" | "cat" | "other";
+import { z } from "zod";
 
-export function isAnimalSpecies(value: unknown): value is AnimalSpecies {
-  return value === "dog" || value === "cat" || value === "other";
-}
+import { nameField, nullableField, optionalText } from "./common.dto.js";
 
-export type AnimalStatusDto = "active" | "inactive" | "deceased";
+export const AnimalSpeciesSchema = z.enum(["dog", "cat", "other"]);
+export type AnimalSpecies = z.infer<typeof AnimalSpeciesSchema>;
 
-export function isAnimalStatusDto(value: unknown): value is AnimalStatusDto {
-  return value === "active" || value === "inactive" || value === "deceased";
-}
+export const AnimalStatusSchema = z.enum(["active", "inactive", "deceased"]);
+export type AnimalStatusDto = z.infer<typeof AnimalStatusSchema>;
 
-export type AnimalCreateDto = {
-  name: string;
-  species: AnimalSpecies;
-  breed?: string | null;
-  birthDate?: string | null;
-  notes?: string | null;
-};
+export const AnimalCreateSchema = z.object({
+  name: nameField,
+  species: AnimalSpeciesSchema,
+  breed: optionalText(120),
+  // z.iso.date() enforces YYYY-MM-DD and rejects impossible dates (e.g. 2026-02-30).
+  birthDate: nullableField(z.iso.date()),
+  notes: optionalText(2000),
+});
+export type AnimalCreateDto = z.infer<typeof AnimalCreateSchema>;
 
-export type AnimalUpdateDto = {
-  name?: string;
-  species?: AnimalSpecies;
-  breed?: string | null;
-  birthDate?: string | null;
-  notes?: string | null;
-  status?: AnimalStatusDto;
-};
+// PATCH: every field optional; notes/status are admin-only (checked in AnimalService).
+export const AnimalUpdateSchema = AnimalCreateSchema.partial().extend({
+  status: AnimalStatusSchema.optional(),
+});
+export type AnimalUpdateDto = z.infer<typeof AnimalUpdateSchema>;
 
 export type AnimalDto = {
   id: number;
