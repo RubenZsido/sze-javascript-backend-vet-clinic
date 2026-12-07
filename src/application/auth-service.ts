@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { toAuthResponseDto } from "../communication/mappers/user.mapper.js";
 import type { AuthResponseDto } from "../communication/dto/user.dto.js";
 import { ConflictError, UnauthorizedError, ValidationError } from "./app-error.js";
+import { isRecord } from "./is-record.js";
 import { signAccessToken } from "./jwt.js";
 import type { IUserRepository } from "./user-repository.js";
 
@@ -55,28 +56,25 @@ function parseRegister(body: unknown): {
   name: string;
   phone: string | null;
 } {
-  const data = asRecord(body);
+  if (!isRecord(body)) {
+    throw new ValidationError("Request body must be a JSON object.");
+  }
   return {
-    email: requiredEmail(data.email),
-    password: requiredPassword(data.password),
-    name: requiredName(data.name),
-    phone: optionalPhone(data.phone),
+    email: requiredEmail(body.email),
+    password: requiredPassword(body.password),
+    name: requiredName(body.name),
+    phone: optionalPhone(body.phone),
   };
 }
 
 function parseLogin(body: unknown): { email: string; password: string } {
-  const data = asRecord(body);
-  return {
-    email: requiredEmail(data.email),
-    password: requiredPassword(data.password),
-  };
-}
-
-function asRecord(body: unknown): Record<string, unknown> {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (!isRecord(body)) {
     throw new ValidationError("Request body must be a JSON object.");
   }
-  return body as Record<string, unknown>;
+  return {
+    email: requiredEmail(body.email),
+    password: requiredPassword(body.password),
+  };
 }
 
 function requiredEmail(value: unknown): string {

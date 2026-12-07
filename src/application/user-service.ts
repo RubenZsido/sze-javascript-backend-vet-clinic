@@ -1,6 +1,7 @@
 import { toUserDto } from "../communication/mappers/user.mapper.js";
 import type { UserDto } from "../communication/dto/user.dto.js";
 import { NotFoundError, ValidationError } from "./app-error.js";
+import { isRecord } from "./is-record.js";
 import type { IUserRepository } from "./user-repository.js";
 
 export class UserService {
@@ -33,38 +34,33 @@ export class UserService {
 }
 
 function parseUpdate(body: unknown): { name?: string; phone?: string | null } {
-  const data = asRecord(body);
+  if (!isRecord(body)) {
+    throw new ValidationError("Request body must be a JSON object.");
+  }
   const dto: { name?: string; phone?: string | null } = {};
 
-  if ("name" in data) {
-    if (typeof data.name !== "string" || data.name.trim().length === 0) {
+  if ("name" in body) {
+    if (typeof body.name !== "string" || body.name.trim().length === 0) {
       throw new ValidationError("name must be a non-empty string.");
     }
-    if (data.name.trim().length > 120) {
+    if (body.name.trim().length > 120) {
       throw new ValidationError("name must be at most 120 characters.");
     }
-    dto.name = data.name.trim();
+    dto.name = body.name.trim();
   }
 
-  if ("phone" in data) {
-    if (data.phone === null || data.phone === "") {
+  if ("phone" in body) {
+    if (body.phone === null || body.phone === "") {
       dto.phone = null;
-    } else if (typeof data.phone === "string") {
-      if (data.phone.length > 40) {
+    } else if (typeof body.phone === "string") {
+      if (body.phone.length > 40) {
         throw new ValidationError("phone must be at most 40 characters.");
       }
-      dto.phone = data.phone;
+      dto.phone = body.phone;
     } else {
       throw new ValidationError("phone must be a string or null.");
     }
   }
 
   return dto;
-}
-
-function asRecord(body: unknown): Record<string, unknown> {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new ValidationError("Request body must be a JSON object.");
-  }
-  return body as Record<string, unknown>;
 }

@@ -10,6 +10,7 @@ import {
 import { toAnimalDto, toAnimalDtoList } from "../communication/mappers/animal.mapper.js";
 import { ForbiddenError, NotFoundError, ValidationError } from "./app-error.js";
 import type { IAnimalRepository } from "./animal-repository.js";
+import { isRecord } from "./is-record.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -81,42 +82,39 @@ export class AnimalService {
 }
 
 function parseCreateDto(body: unknown): AnimalCreateDto {
-  const data = asRecord(body);
+  if (!isRecord(body)) {
+    throw new ValidationError("Request body must be a JSON object.");
+  }
   return {
-    name: requiredName(data.name),
-    species: requiredSpecies(data.species),
-    breed: optionalString(data, "breed", 120),
-    birthDate: optionalBirthDate(data.birthDate),
-    notes: optionalString(data, "notes", 2000),
+    name: requiredName(body.name),
+    species: requiredSpecies(body.species),
+    breed: optionalString(body, "breed", 120),
+    birthDate: optionalBirthDate(body.birthDate),
+    notes: optionalString(body, "notes", 2000),
   };
 }
 
 function parseUpdateDto(body: unknown, role: Actor["role"]): AnimalUpdateDto {
-  const data = asRecord(body);
+  if (!isRecord(body)) {
+    throw new ValidationError("Request body must be a JSON object.");
+  }
   const dto: AnimalUpdateDto = {};
 
-  if ("name" in data) dto.name = requiredName(data.name);
-  if ("species" in data) dto.species = requiredSpecies(data.species);
-  if ("breed" in data) dto.breed = optionalString(data, "breed", 120);
-  if ("birthDate" in data) dto.birthDate = optionalBirthDate(data.birthDate);
+  if ("name" in body) dto.name = requiredName(body.name);
+  if ("species" in body) dto.species = requiredSpecies(body.species);
+  if ("breed" in body) dto.breed = optionalString(body, "breed", 120);
+  if ("birthDate" in body) dto.birthDate = optionalBirthDate(body.birthDate);
 
   // notes/status are admin-only per feladat-5
-  if ("notes" in data || "status" in data) {
+  if ("notes" in body || "status" in body) {
     if (role !== "admin") {
       throw new ForbiddenError("Only admin can change notes or status.");
     }
-    if ("notes" in data) dto.notes = optionalString(data, "notes", 2000);
-    if ("status" in data) dto.status = requiredStatus(data.status);
+    if ("notes" in body) dto.notes = optionalString(body, "notes", 2000);
+    if ("status" in body) dto.status = requiredStatus(body.status);
   }
 
   return dto;
-}
-
-function asRecord(body: unknown): Record<string, unknown> {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new ValidationError("Request body must be a JSON object.");
-  }
-  return body as Record<string, unknown>;
 }
 
 function requiredName(value: unknown): string {
