@@ -1,5 +1,8 @@
-export const USER_ROLES = ["user", "admin"] as const;
-export type UserRoleDto = (typeof USER_ROLES)[number];
+export type UserRoleDto = "user" | "admin";
+
+export function isUserRole(value: unknown): value is UserRoleDto {
+  return value === "user" || value === "admin";
+}
 
 export type RegisterDto = {
   email: string;

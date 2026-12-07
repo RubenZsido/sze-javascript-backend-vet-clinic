@@ -1,10 +1,11 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 
+import { isUserRole, type UserRoleDto } from "../communication/dto/user.dto.js";
 import { UnauthorizedError } from "./app-error.js";
 
 export type AccessTokenPayload = {
   sub: number;
-  role: "user" | "admin";
+  role: UserRoleDto;
 };
 
 /** Sign a short-lived access JWT (Bearer). */
@@ -30,10 +31,7 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     const role = (decoded as jwt.JwtPayload).role;
     const sub = typeof subRaw === "string" ? Number(subRaw) : Number(subRaw);
 
-    if (!Number.isInteger(sub) || sub < 1) {
-      throw new UnauthorizedError("Invalid access token.");
-    }
-    if (role !== "user" && role !== "admin") {
+    if (!Number.isInteger(sub) || sub < 1 || !isUserRole(role)) {
       throw new UnauthorizedError("Invalid access token.");
     }
 
