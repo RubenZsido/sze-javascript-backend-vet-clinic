@@ -8,6 +8,7 @@ import nodemailer, {
   type Transporter,
 } from "nodemailer";
 
+import type { ILogger } from "../../application/logger.js";
 import type { IMailer, WelcomeEmail } from "../../application/mailer.js";
 
 const welcomeTemplate = Handlebars.compile(
@@ -20,6 +21,7 @@ export class NodemailerMailer implements IMailer {
   public constructor(
     private readonly transporter: Transporter<SMTPSentMessageInfo, SMTPTransportOptions>,
     private readonly from: string,
+    private readonly logger: ILogger,
   ) {}
 
   public async sendWelcome(message: WelcomeEmail): Promise<void> {
@@ -31,12 +33,13 @@ export class NodemailerMailer implements IMailer {
     });
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
-      console.log(`Welcome email preview: ${previewUrl}`);
+      // Ethereal preview only. The SMTP password is never logged.
+      this.logger.info("Welcome email preview.", { previewUrl });
     }
   }
 }
 
-export async function createNodemailerMailer(): Promise<NodemailerMailer> {
+export async function createNodemailerMailer(logger: ILogger): Promise<NodemailerMailer> {
   const smtpHost = process.env.SMTP_HOST?.trim() ?? "";
   const fromOverride = process.env.MAIL_FROM?.trim() ?? "";
 
@@ -51,12 +54,13 @@ export async function createNodemailerMailer(): Promise<NodemailerMailer> {
         pass: process.env.SMTP_PASS ?? "",
       },
     });
-    return new NodemailerMailer(transporter, fromOverride || DEFAULT_FROM);
+    return new NodemailerMailer(transporter, fromOverride || DEFAULT_FROM, logger);
   }
 
   // Ethereal fallback: no real mailbox when SMTP_HOST is empty.
   const account = await nodemailer.createTestAccount();
-  console.log(`Ethereal test inbox: ${account.user}`);
+  // Test inbox user only. account.pass must stay out of the log.
+  logger.info("Ethereal test inbox.", { user: account.user });
   const transporter = nodemailer.createTransport({
     host: account.smtp.host,
     port: account.smtp.port,
@@ -66,5 +70,5 @@ export async function createNodemailerMailer(): Promise<NodemailerMailer> {
       pass: account.pass,
     },
   });
-  return new NodemailerMailer(transporter, fromOverride || `Vet Clinic <${account.user}>`);
+  return new NodemailerMailer(transporter, fromOverride || `Vet Clinic <${account.user}>`, logger);
 }

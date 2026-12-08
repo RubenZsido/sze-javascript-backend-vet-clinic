@@ -6,6 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DataSource } from "typeorm";
 
+import { createLogger } from "../../src/infrastructure/logger.js";
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
 import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
@@ -30,6 +31,7 @@ describe("Animals CRUD /api/v1/animals", () => {
       bookedSlotReader: new EmptyBookedSlotReader(),
       appointmentRepository: new EmptyAppointmentRepository(),
       mailer: new EmptyMailer(),
+      logger: createLogger("silent"),
     });
 
     const email = `animal-owner-${Date.now()}@example.com`;

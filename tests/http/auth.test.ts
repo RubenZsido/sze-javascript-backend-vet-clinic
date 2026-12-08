@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DataSource } from "typeorm";
 
 import type { IMailer, WelcomeEmail } from "../../src/application/mailer.js";
+import { createLogger } from "../../src/infrastructure/logger.js";
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
 import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
@@ -41,6 +42,7 @@ describe("Auth and users", () => {
       bookedSlotReader: new EmptyBookedSlotReader(),
       appointmentRepository: new EmptyAppointmentRepository(),
       mailer,
+      logger: createLogger("silent"),
     });
   });
 

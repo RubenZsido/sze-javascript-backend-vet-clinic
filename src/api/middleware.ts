@@ -9,6 +9,7 @@ import type {
 import { AppError, ForbiddenError, UnauthorizedError } from "../application/app-error.js";
 import { DomainError } from "../application/domain-error.js";
 import { verifyAccessToken } from "../application/jwt.js";
+import { toErrorFields, type ILogger } from "../application/logger.js";
 import { parseInput } from "../application/validation.js";
 import { IdSchema } from "../communication/dto/common.dto.js";
 import type { AuthUser, AuthenticatedRequest } from "./auth-types.js";
@@ -80,52 +81,59 @@ export function idOf(request: Request): number {
   return paramOf(request, "id");
 }
 
-export const requestLogger: RequestHandler = (request, response, next) => {
-  const startedAt = Date.now();
+/** Method, path, status, duration. No body, query, or Authorization header. */
+export function requestLogger(logger: ILogger): RequestHandler {
+  return (request, response, next) => {
+    const startedAt = Date.now();
 
-  response.on("finish", () => {
-    // Skip noisy output while HTTP tests run.
-    if (process.env.NODE_ENV === "test") {
+    response.on("finish", () => {
+      // Skip noisy output while HTTP tests run.
+      if (process.env.NODE_ENV === "test") {
+        return;
+      }
+
+      logger.info("Request finished.", {
+        method: request.method,
+        path: request.path,
+        status: response.statusCode,
+        durationMs: Date.now() - startedAt,
+      });
+    });
+
+    next();
+  };
+}
+
+export function errorHandler(logger: ILogger): ErrorRequestHandler {
+  return (error, _request, response, _next) => {
+    if (error instanceof AppError) {
+      response.status(error.statusCode).json({
+        error: { code: error.code, message: error.message },
+      });
       return;
     }
 
-    const durationMs = Date.now() - startedAt;
-    console.log(
-      `${request.method} ${request.originalUrl} ${response.statusCode} ${durationMs}ms`,
-    );
-  });
+    if (error instanceof DomainError) {
+      response.status(400).json({
+        error: { code: error.code, message: error.message },
+      });
+      return;
+    }
 
-  next();
-};
+    // express.json() parse failures.
+    if (isJsonParseError(error)) {
+      response.status(400).json({
+        error: { code: "INVALID_JSON", message: "Request body must be valid JSON." },
+      });
+      return;
+    }
 
-export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
-  if (error instanceof AppError) {
-    response.status(error.statusCode).json({
-      error: { code: error.code, message: error.message },
+    logger.error("Unhandled error.", toErrorFields(error));
+    response.status(500).json({
+      error: { code: "INTERNAL_ERROR", message: "Internal server error." },
     });
-    return;
-  }
-
-  if (error instanceof DomainError) {
-    response.status(400).json({
-      error: { code: error.code, message: error.message },
-    });
-    return;
-  }
-
-  // express.json() parse failures.
-  if (isJsonParseError(error)) {
-    response.status(400).json({
-      error: { code: "INVALID_JSON", message: "Request body must be valid JSON." },
-    });
-    return;
-  }
-
-  console.error("Unhandled error.", error);
-  response.status(500).json({
-    error: { code: "INTERNAL_ERROR", message: "Internal server error." },
-  });
-};
+  };
+}
 
 function isJsonParseError(error: unknown): boolean {
   if (!error || typeof error !== "object") {

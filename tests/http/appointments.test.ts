@@ -10,6 +10,7 @@ import type { IAnimalRepository } from "../../src/application/animal-repository.
 import type { IUserRepository } from "../../src/application/user-repository.js";
 import { Appointment } from "../../src/domain/appointment/appointment.js";
 import { SlotPolicy } from "../../src/domain/appointment/slot-policy.js";
+import { createLogger } from "../../src/infrastructure/logger.js";
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
 import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
@@ -45,6 +46,7 @@ const slotsApp = createApp({
   userRepository: unusedUsers,
   appointmentRepository: new EmptyAppointmentRepository(),
   mailer: new EmptyMailer(),
+  logger: createLogger("silent"),
 });
 
 describe("GET /api/v1/slots", () => {
@@ -75,6 +77,39 @@ describe("GET /api/v1/slots", () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_DATE");
+  });
+
+  it("allows only ALLOWED_ORIGIN", async () => {
+    const previous = process.env.ALLOWED_ORIGIN;
+    process.env.ALLOWED_ORIGIN = "http://localhost:5173";
+    const app = createApp({
+      bookedSlotReader: new EmptyBookedSlotReader(),
+      animalRepository: unusedAnimals,
+      userRepository: unusedUsers,
+      appointmentRepository: new EmptyAppointmentRepository(),
+      mailer: new EmptyMailer(),
+      logger: createLogger("silent"),
+    });
+
+    try {
+      const allowed = await request(app)
+        .get("/api/v1/slots")
+        .set("Origin", "http://localhost:5173")
+        .query({ date: "2026-12-07" });
+      expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+
+      const blocked = await request(app)
+        .get("/api/v1/slots")
+        .set("Origin", "http://evil.example")
+        .query({ date: "2026-12-07" });
+      expect(blocked.headers["access-control-allow-origin"]).toBeUndefined();
+    } finally {
+      if (previous === undefined) {
+        delete process.env.ALLOWED_ORIGIN;
+      } else {
+        process.env.ALLOWED_ORIGIN = previous;
+      }
+    }
   });
 });
 
@@ -123,6 +158,7 @@ describe("Appointments and treatments", () => {
       bookedSlotReader: new EmptyBookedSlotReader(),
       appointmentRepository: appointments,
       mailer: new EmptyMailer(),
+      logger: createLogger("silent"),
     });
 
     const suffix = Date.now();

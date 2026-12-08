@@ -8,6 +8,8 @@
 4. `npm run dev`
 
 A szerver a `PORT` környezeti változó szerinti porton indul (alapértelmezés: `3000`).
+Böngészős hívás csak az `ALLOWED_ORIGIN` originről engedélyezett (példa: `http://localhost:5173`).
+A napló pino. Jelszó, token és az `Authorization` fejléc nem kerül bele.
 
 ## Auth
 
