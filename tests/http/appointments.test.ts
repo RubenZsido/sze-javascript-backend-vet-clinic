@@ -14,6 +14,7 @@ import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
 import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
 import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-booked-slot-reader.js";
+import { EmptyMailer } from "../../src/infrastructure/email/empty-mailer.js";
 import { ensureSeedUsers } from "../../src/infrastructure/database/ensure-seed-users.js";
 import { TypeOrmAnimalRepository } from "../../src/infrastructure/database/typeorm-animal-repository.js";
 import { TypeOrmAppointmentRepository } from "../../src/infrastructure/database/typeorm-appointment-repository.js";
@@ -43,6 +44,7 @@ const slotsApp = createApp({
   animalRepository: unusedAnimals,
   userRepository: unusedUsers,
   appointmentRepository: new EmptyAppointmentRepository(),
+  mailer: new EmptyMailer(),
 });
 
 describe("GET /api/v1/slots", () => {
@@ -120,6 +122,7 @@ describe("Appointments and treatments", () => {
       userRepository,
       bookedSlotReader: new EmptyBookedSlotReader(),
       appointmentRepository: appointments,
+      mailer: new EmptyMailer(),
     });
 
     const suffix = Date.now();

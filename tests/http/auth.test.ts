@@ -6,6 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DataSource } from "typeorm";
 
+import type { IMailer, WelcomeEmail } from "../../src/application/mailer.js";
 import { createApp } from "../../src/main.js";
 import { initializeDatabase } from "../../src/infrastructure/database/data-source.js";
 import { EmptyAppointmentRepository } from "../../src/infrastructure/database/empty-appointment-repository.js";
@@ -13,6 +14,16 @@ import { EmptyBookedSlotReader } from "../../src/infrastructure/database/empty-b
 import { ensureSeedUsers } from "../../src/infrastructure/database/ensure-seed-users.js";
 import { TypeOrmAnimalRepository } from "../../src/infrastructure/database/typeorm-animal-repository.js";
 import { TypeOrmUserRepository } from "../../src/infrastructure/database/typeorm-user-repository.js";
+
+class RecordingMailer implements IMailer {
+  public sent: WelcomeEmail[] = [];
+
+  public async sendWelcome(message: WelcomeEmail): Promise<void> {
+    this.sent.push(message);
+  }
+}
+
+const mailer = new RecordingMailer();
 
 describe("Auth and users", () => {
   let dataSource: DataSource;
@@ -29,6 +40,7 @@ describe("Auth and users", () => {
       userRepository: new TypeOrmUserRepository(dataSource),
       bookedSlotReader: new EmptyBookedSlotReader(),
       appointmentRepository: new EmptyAppointmentRepository(),
+      mailer,
     });
   });
 
@@ -54,6 +66,7 @@ describe("Auth and users", () => {
       phone: "+36301234567",
       role: "user",
     });
+    expect(mailer.sent).toEqual([{ to: userEmail, name: "New Owner" }]);
   });
 
   it("rejects duplicate email with 409", async () => {
@@ -65,6 +78,7 @@ describe("Auth and users", () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe("CONFLICT");
+    expect(mailer.sent).toHaveLength(1);
   });
 
   it("rejects invalid register body with 422", async () => {
@@ -76,6 +90,7 @@ describe("Auth and users", () => {
 
     expect(response.status).toBe(422);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    expect(mailer.sent).toHaveLength(1);
   });
 
   it("logs in with 200", async () => {

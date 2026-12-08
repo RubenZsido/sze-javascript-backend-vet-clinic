@@ -8,13 +8,17 @@ import {
 } from "../communication/dto/user.dto.js";
 import { ConflictError, UnauthorizedError } from "./app-error.js";
 import { signAccessToken } from "./jwt.js";
+import type { IMailer } from "./mailer.js";
 import type { IUserRepository } from "./user-repository.js";
 import { parseInput } from "./validation.js";
 
 const BCRYPT_ROUNDS = 10;
 
 export class AuthService {
-  public constructor(private readonly users: IUserRepository) {}
+  public constructor(
+    private readonly users: IUserRepository,
+    private readonly mailer: IMailer,
+  ) {}
 
   public async register(body: unknown): Promise<AuthResponseDto> {
     const dto = parseInput(RegisterSchema, body);
@@ -31,6 +35,14 @@ export class AuthService {
       phone: dto.phone ?? null,
       role: "user",
     });
+
+    try {
+      await this.mailer.sendWelcome({ to: user.email, name: user.name });
+    } catch (error: unknown) {
+      // Mail failure must not fail registration.
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.error(`Welcome email failed: ${message}`);
+    }
 
     const accessToken = signAccessToken({ sub: user.id, role: user.role });
     return toAuthResponseDto(accessToken, user);

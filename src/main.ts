@@ -11,6 +11,7 @@ import { errorHandler, requestLogger } from "./api/middleware.js";
 import type { IAnimalRepository } from "./application/animal-repository.js";
 import type { IAppointmentRepository } from "./application/appointment-repository.js";
 import type { IBookedSlotReader } from "./application/booked-slot-reader.js";
+import type { IMailer } from "./application/mailer.js";
 import type { IUserRepository } from "./application/user-repository.js";
 import { initializeDatabase } from "./infrastructure/database/data-source.js";
 import { ensureSeedUsers } from "./infrastructure/database/ensure-seed-users.js";
@@ -18,12 +19,14 @@ import { TypeOrmAnimalRepository } from "./infrastructure/database/typeorm-anima
 import { TypeOrmAppointmentRepository } from "./infrastructure/database/typeorm-appointment-repository.js";
 import { TypeOrmBookedSlotReader } from "./infrastructure/database/typeorm-booked-slot-reader.js";
 import { TypeOrmUserRepository } from "./infrastructure/database/typeorm-user-repository.js";
+import { createNodemailerMailer } from "./infrastructure/email/nodemailer-mailer.js";
 
 export type AppDependencies = {
   bookedSlotReader: IBookedSlotReader;
   animalRepository: IAnimalRepository;
   userRepository: IUserRepository;
   appointmentRepository: IAppointmentRepository;
+  mailer: IMailer;
 };
 
 export function createApp(dependencies: AppDependencies): express.Express {
@@ -32,7 +35,7 @@ export function createApp(dependencies: AppDependencies): express.Express {
   app.use(express.json());
   app.use(requestLogger);
 
-  app.use(createAuthRouter(dependencies.userRepository));
+  app.use(createAuthRouter(dependencies.userRepository, dependencies.mailer));
   app.use(createUsersRouter(dependencies.userRepository));
   app.use(
     createAnimalsRouter({
@@ -58,11 +61,13 @@ async function bootstrap(): Promise<void> {
   const userRepository = new TypeOrmUserRepository(dataSource);
   const bookedSlotReader = new TypeOrmBookedSlotReader(dataSource);
   const appointmentRepository = new TypeOrmAppointmentRepository(dataSource);
+  const mailer = await createNodemailerMailer();
   const server = createApp({
     animalRepository,
     userRepository,
     bookedSlotReader,
     appointmentRepository,
+    mailer,
   });
   const port = Number(process.env.PORT ?? 3000);
   server.listen(port, () => {
