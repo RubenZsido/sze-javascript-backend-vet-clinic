@@ -15,6 +15,12 @@ A szerver a `PORT` környezeti változó szerinti porton indul (alapértelmezés
 - Védett végpontok: `Authorization: Bearer <accessToken>`
 - Indításkor seed admin: `admin@example.com` / `AdminPass123!`
 
+## E-mail
+
+A sikeres regisztráció (`POST /api/v1/auth/register`) üdvözlő e-mailt küld.
+Üres `SMTP_HOST` esetén Ethereal fut, a preview URL a szerver logban jelenik meg.
+Mailtraphez ugyanazokat az SMTP változókat töltsd ki a sandboxból.
+
 ## Fő erőforrás (animals)
 
 CRUD végpontok: `GET/POST /api/v1/animals`, `GET/PATCH/DELETE /api/v1/animals/:id` (JWT kötelező).
