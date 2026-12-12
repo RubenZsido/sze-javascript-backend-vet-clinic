@@ -1,0 +1,2561 @@
+{
+  "info": {
+    "name": "Vet Clinic API",
+    "description": "Every endpoint of the Vet Clinic API with sample requests and tests.\n\nRun the whole collection in order (Collection Runner or `newman run`). Requests save tokens and ids into collection variables for later requests.\n\nPrerequisites: `docker compose up -d`, `npm run dev`, and `DEMO=true` in `.env` (the treatment requests need two started visits).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01-auth",
+      "item": [
+        {
+          "name": "register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.user && body.user.email) {",
+                  "  pm.collectionVariables.set(\"runEmail\", body.user.email);",
+                  "}",
+                  "if (body && body.accessToken) {",
+                  "  pm.collectionVariables.set(\"userToken\", body.accessToken);",
+                  "}",
+                  "if (body && body.user && body.user.id != null) {",
+                  "  pm.collectionVariables.set(\"userId\", String(body.user.id));",
+                  "}",
+                  "",
+                  "pm.test(\"status is 201\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "",
+                  "pm.test(\"returns accessToken and user\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.keys(\"accessToken\", \"user\");",
+                  "  pm.expect(body.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.user).to.include.keys(\"id\", \"email\", \"name\", \"phone\", \"role\", \"createdAt\");",
+                  "  pm.expect(body.user.role).to.equal(\"user\");",
+                  "  pm.expect(body.user.email).to.match(/^owner-\\d+@example\\.com$/);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"res.body.accessToken isString\", function () {",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.user.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().user.id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.user.email isString\", function () {",
+                  "  pm.expect(pm.response.json().user.email).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.user.role eq user\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"user\");",
+                  "});",
+                  "pm.test(\"res.body.user.name isString\", function () {",
+                  "  pm.expect(pm.response.json().user.name).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.user.createdAt isString\", function () {",
+                  "  pm.expect(pm.response.json().user.createdAt).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner-{{$timestamp}}@example.com\",\n  \"password\": \"{{userPassword}}\",\n  \"name\": \"New Owner\",\n  \"phone\": \"+36301234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "register-conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.be.an(\"object\");",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 409\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{runEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"name\": \"Duplicate Owner\",\n  \"phone\": \"+36301234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "register-validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(422);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 422\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(422);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"short\",\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.accessToken) {",
+                  "  pm.collectionVariables.set(\"userToken\", body.accessToken);",
+                  "}",
+                  "if (body && body.user && body.user.id != null) {",
+                  "  pm.collectionVariables.set(\"userId\", String(body.user.id));",
+                  "}",
+                  "",
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns accessToken for user role\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.user.role).to.equal(\"user\");",
+                  "  pm.expect(body.user.email).to.equal(pm.collectionVariables.get(\"runEmail\"));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.accessToken isString\", function () {",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.user.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().user.id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.user.email eq {{runEmail}}\", function () {",
+                  "  pm.expect(pm.response.json().user.email).to.eql(pm.variables.replaceIn(\"{{runEmail}}\"));",
+                  "});",
+                  "pm.test(\"res.body.user.role eq user\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"user\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{runEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "login-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminToken\", body.accessToken);",
+                  "}",
+                  "",
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns admin accessToken\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.user.role).to.equal(\"admin\");",
+                  "  pm.expect(body.user.email).to.equal(pm.collectionVariables.get(\"adminEmail\"));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.accessToken isString\", function () {",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.user.role eq admin\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"admin\");",
+                  "});",
+                  "pm.test(\"res.body.user.email eq {{adminEmail}}\", function () {",
+                  "  pm.expect(pm.response.json().user.email).to.eql(pm.variables.replaceIn(\"{{adminEmail}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "login-unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 401\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"WrongPassword!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02-users",
+      "item": [
+        {
+          "name": "get-me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns UserDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"email\", \"name\", \"phone\", \"role\", \"createdAt\");",
+                  "  pm.expect(body.id).to.be.a(\"number\");",
+                  "  pm.expect([\"user\", \"admin\"]).to.include(body.role);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.email isString\", function () {",
+                  "  pm.expect(pm.response.json().email).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.name isString\", function () {",
+                  "  pm.expect(pm.response.json().name).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.role isString\", function () {",
+                  "  pm.expect(pm.response.json().role).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.createdAt isString\", function () {",
+                  "  pm.expect(pm.response.json().createdAt).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get-me-unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 401\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "patch-me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"updates name and phone\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.name).to.equal(\"Updated Owner\");",
+                  "  pm.expect(body.phone).to.equal(\"+36309876543\");",
+                  "  pm.expect(body).to.include.keys(\"id\", \"email\", \"role\", \"createdAt\");",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.name eq Updated Owner\", function () {",
+                  "  pm.expect(pm.response.json().name).to.eql(\"Updated Owner\");",
+                  "});",
+                  "pm.test(\"res.body.phone eq '+36309876543'\", function () {",
+                  "  pm.expect(pm.response.json().phone).to.eql(\"'+36309876543'\");",
+                  "});",
+                  "pm.test(\"res.body.email isString\", function () {",
+                  "  pm.expect(pm.response.json().email).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Owner\",\n  \"phone\": \"+36309876543\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get-by-id-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns requested user\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"email\", \"name\", \"phone\", \"role\", \"createdAt\");",
+                  "  pm.expect(String(body.id)).to.equal(String(pm.collectionVariables.get(\"userId\")));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.email isString\", function () {",
+                  "  pm.expect(pm.response.json().email).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.name isString\", function () {",
+                  "  pm.expect(pm.response.json().name).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.role isString\", function () {",
+                  "  pm.expect(pm.response.json().role).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get-by-id-forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(403);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 403\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03-breeds",
+      "item": [
+        {
+          "name": "list-dogs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns BreedDto array\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\");",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0]).to.have.key(\"name\");",
+                  "    pm.expect(body[0].name).to.be.a(\"string\").and.not.empty;",
+                  "  }",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body isArray\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/breeds?species=dog&q=lab",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "list-cats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns BreedDto array\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\");",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0]).to.have.key(\"name\");",
+                  "    pm.expect(body[0].name).to.be.a(\"string\").and.not.empty;",
+                  "  }",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body isArray\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/breeds?species=cat",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "list-invalid-species",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400 or 422\", function() {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status in [400, 422]\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/breeds?species=dragon",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04-animals",
+      "item": [
+        {
+          "name": "create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.id != null) {",
+                  "  pm.collectionVariables.set(\"animalId\", String(body.id));",
+                  "}",
+                  "",
+                  "pm.test(\"status is 201\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "",
+                  "pm.test(\"returns AnimalDto with active status\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"ownerId\", \"name\", \"species\", \"breed\", \"birthDate\", \"notes\", \"status\", \"createdAt\");",
+                  "  pm.expect(body.name).to.equal(\"Bodri\");",
+                  "  pm.expect(body.species).to.equal(\"dog\");",
+                  "  pm.expect(body.status).to.equal(\"active\");",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.ownerId isNumber\", function () {",
+                  "  pm.expect(pm.response.json().ownerId).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.name eq Bodri\", function () {",
+                  "  pm.expect(pm.response.json().name).to.eql(\"Bodri\");",
+                  "});",
+                  "pm.test(\"res.body.species eq dog\", function () {",
+                  "  pm.expect(pm.response.json().species).to.eql(\"dog\");",
+                  "});",
+                  "pm.test(\"res.body.breed eq Labrador\", function () {",
+                  "  pm.expect(pm.response.json().breed).to.eql(\"Labrador\");",
+                  "});",
+                  "pm.test(\"res.body.status eq active\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"active\");",
+                  "});",
+                  "pm.test(\"res.body.createdAt isString\", function () {",
+                  "  pm.expect(pm.response.json().createdAt).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bodri\",\n  \"species\": \"dog\",\n  \"breed\": \"Labrador\",\n  \"birthDate\": \"2020-05-12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create-unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 401\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bodri\",\n  \"species\": \"dog\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create-validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(422);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 422\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(422);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"species\": \"dragon\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns array of animals\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\");",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0]).to.include.keys(\"id\", \"ownerId\", \"name\", \"species\", \"status\");",
+                  "  }",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body isArray\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns requested animal\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"ownerId\", \"name\", \"species\", \"breed\", \"birthDate\", \"notes\", \"status\", \"createdAt\");",
+                  "  pm.expect(String(body.id)).to.equal(String(pm.collectionVariables.get(\"animalId\")));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.name isString\", function () {",
+                  "  pm.expect(pm.response.json().name).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.species isString\", function () {",
+                  "  pm.expect(pm.response.json().species).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.status isString\", function () {",
+                  "  pm.expect(pm.response.json().status).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.ownerId isNumber\", function () {",
+                  "  pm.expect(pm.response.json().ownerId).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals/{{animalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get-not-found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(404);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 404\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals/999999",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"updates animal basics\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.name).to.equal(\"Bodri Updated\");",
+                  "  pm.expect(body.breed).to.equal(\"Golden Retriever\");",
+                  "  pm.expect(String(body.id)).to.equal(String(pm.collectionVariables.get(\"animalId\")));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.name eq Bodri Updated\", function () {",
+                  "  pm.expect(pm.response.json().name).to.eql(\"Bodri Updated\");",
+                  "});",
+                  "pm.test(\"res.body.breed eq Golden Retriever\", function () {",
+                  "  pm.expect(pm.response.json().breed).to.eql(\"Golden Retriever\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals/{{animalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bodri Updated\",\n  \"breed\": \"Golden Retriever\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05-appointments",
+      "item": [
+        {
+          "name": "get-slots",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function pad(n) {",
+                  "  return n < 10 ? \"0\" + n : String(n);",
+                  "}",
+                  "",
+                  "// UTC date two days ahead is a safe future weekday.",
+                  "const start = new Date(Date.now() + 48 * 60 * 60 * 1000);",
+                  "for (let i = 0; i < 14; i++) {",
+                  "  const cursor = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);",
+                  "  const day = cursor.getUTCDay();",
+                  "  if (day !== 0 && day !== 6) {",
+                  "    const date = cursor.getUTCFullYear() + \"-\" + pad(cursor.getUTCMonth() + 1) + \"-\" + pad(cursor.getUTCDate());",
+                  "    pm.collectionVariables.set(\"slotDate\", date);",
+                  "    break;",
+                  "  }",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const slots = body && body.data && body.data.slots;",
+                  "if (Array.isArray(slots) && slots.length >= 2) {",
+                  "  pm.collectionVariables.set(\"startsAt\", slots[0]);",
+                  "  pm.collectionVariables.set(\"rescheduleAt\", slots[1]);",
+                  "}",
+                  "",
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "// Live API shape: { data: { date, slots } } (not bare SlotDto[])",
+                  "pm.test(\"returns wrapped slots payload\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.key(\"data\");",
+                  "  pm.expect(body.data).to.include.keys(\"date\", \"slots\");",
+                  "  pm.expect(body.data.date).to.equal(pm.collectionVariables.get(\"slotDate\"));",
+                  "  pm.expect(body.data.slots).to.be.an(\"array\");",
+                  "  body.data.slots.forEach(function(slot) {",
+                  "    pm.expect(slot).to.be.a(\"string\");",
+                  "  });",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.data.date eq {{slotDate}}\", function () {",
+                  "  pm.expect(pm.response.json().data.date).to.eql(pm.variables.replaceIn(\"{{slotDate}}\"));",
+                  "});",
+                  "pm.test(\"res.body.data.slots isArray\", function () {",
+                  "  pm.expect(pm.response.json().data.slots).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/slots?date={{slotDate}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get-slots-invalid-date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(400);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 400\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/slots?date=not-a-date",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.id != null) {",
+                  "  pm.collectionVariables.set(\"appointmentId\", String(body.id));",
+                  "}",
+                  "",
+                  "pm.test(\"status is 201\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "",
+                  "pm.test(\"returns booked AppointmentDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"animalId\", \"startsAt\", \"reason\", \"status\", \"treatments\", \"totalCostHuf\", \"createdAt\");",
+                  "  pm.expect(body.status).to.equal(\"booked\");",
+                  "  pm.expect(body.reason).to.equal(\"Annual checkup\");",
+                  "  pm.expect(body.treatments).to.be.an(\"array\");",
+                  "  pm.expect(String(body.animalId)).to.equal(String(pm.collectionVariables.get(\"animalId\")));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.animalId isNumber\", function () {",
+                  "  pm.expect(pm.response.json().animalId).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.startsAt isString\", function () {",
+                  "  pm.expect(pm.response.json().startsAt).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.reason eq Annual checkup\", function () {",
+                  "  pm.expect(pm.response.json().reason).to.eql(\"Annual checkup\");",
+                  "});",
+                  "pm.test(\"res.body.status eq booked\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"booked\");",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"res.body.totalCostHuf isNumber\", function () {",
+                  "  pm.expect(pm.response.json().totalCostHuf).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalId\": {{animalId}},\n  \"startsAt\": \"{{startsAt}}\",\n  \"reason\": \"Annual checkup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "book-conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 409\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalId\": {{animalId}},\n  \"startsAt\": \"{{startsAt}}\",\n  \"reason\": \"Duplicate slot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns appointment array\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\");",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0]).to.include.keys(\"id\", \"animalId\", \"startsAt\", \"status\", \"treatments\", \"totalCostHuf\");",
+                  "  }",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body isArray\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments?animalId={{animalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "get",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"returns appointment with treatments and total\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"animalId\", \"startsAt\", \"reason\", \"status\", \"treatments\", \"totalCostHuf\", \"createdAt\");",
+                  "  pm.expect(String(body.id)).to.equal(String(pm.collectionVariables.get(\"appointmentId\")));",
+                  "  pm.expect(body.treatments).to.be.an(\"array\");",
+                  "  pm.expect(body.totalCostHuf).to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.animalId isNumber\", function () {",
+                  "  pm.expect(pm.response.json().animalId).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.status isString\", function () {",
+                  "  pm.expect(pm.response.json().status).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"res.body.totalCostHuf isNumber\", function () {",
+                  "  pm.expect(pm.response.json().totalCostHuf).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"reschedules booked appointment\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal(\"booked\");",
+                  "  pm.expect(body.reason).to.equal(\"Rescheduled checkup\");",
+                  "  pm.expect(body.startsAt).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.reason eq Rescheduled checkup\", function () {",
+                  "  pm.expect(pm.response.json().reason).to.eql(\"Rescheduled checkup\");",
+                  "});",
+                  "pm.test(\"res.body.status eq booked\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"booked\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startsAt\": \"{{rescheduleAt}}\",\n  \"reason\": \"Rescheduled checkup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "cancel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"cancels appointment\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal(\"cancelled\");",
+                  "  pm.expect(String(body.id)).to.equal(String(pm.collectionVariables.get(\"appointmentId\")));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.status eq cancelled\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"cancelled\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "complete-forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(403);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 403\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06-treatments",
+      "item": [
+        {
+          "name": "prepare",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const open = Array.isArray(body) ? body.filter(function(row) {",
+                  "  return row.status === \"booked\"",
+                  "    && new Date(row.startsAt).getTime() <= Date.now()",
+                  "    && Array.isArray(row.treatments)",
+                  "    && row.treatments.length === 0;",
+                  "}) : [];",
+                  "if (open[0] && open[0].id != null) {",
+                  "  pm.collectionVariables.set(\"treatmentAppointmentId\", String(open[0].id));",
+                  "}",
+                  "if (open[1] && open[1].id != null) {",
+                  "  pm.collectionVariables.set(\"completeAppointmentId\", String(open[1].id));",
+                  "}",
+                  "",
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"finds two started visits\", function() {",
+                  "  pm.expect(pm.collectionVariables.get(\"treatmentAppointmentId\")).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.collectionVariables.get(\"completeAppointmentId\")).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.collectionVariables.get(\"treatmentAppointmentId\")).to.not.equal(pm.collectionVariables.get(\"completeAppointmentId\"));",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body isArray\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "add-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && Array.isArray(body.treatments) && body.treatments.length > 0) {",
+                  "  const last = body.treatments[body.treatments.length - 1];",
+                  "  if (last && last.id != null) {",
+                  "    pm.collectionVariables.set(\"treatmentId\", String(last.id));",
+                  "  }",
+                  "}",
+                  "",
+                  "pm.test(\"status is 201\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "",
+                  "pm.test(\"returns AppointmentDto with new treatment\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.keys(\"id\", \"treatments\", \"totalCostHuf\", \"status\");",
+                  "  pm.expect(body.treatments).to.be.an(\"array\").and.not.empty;",
+                  "  const last = body.treatments[body.treatments.length - 1];",
+                  "  pm.expect(last).to.include.keys(\"id\", \"description\", \"medication\", \"costHuf\", \"createdAt\");",
+                  "  pm.expect(last.description).to.equal(\"Vaccination\");",
+                  "  pm.expect(last.costHuf).to.equal(12000);",
+                  "  pm.expect(body.totalCostHuf).to.be.at.least(12000);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"res.body.totalCostHuf isNumber\", function () {",
+                  "  pm.expect(pm.response.json().totalCostHuf).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{treatmentAppointmentId}}/treatments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Vaccination\",\n  \"medication\": \"Rabies vaccine\",\n  \"costHuf\": 12000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "update-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"updates treatment and totalCostHuf\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.treatments).to.be.an(\"array\");",
+                  "  const match = body.treatments.find(function(t) {",
+                  "    return String(t.id) === String(pm.collectionVariables.get(\"treatmentId\"));",
+                  "  });",
+                  "  pm.expect(match).to.exist;",
+                  "  pm.expect(match.description).to.equal(\"Vaccination booster\");",
+                  "  pm.expect(match.costHuf).to.equal(15000);",
+                  "  pm.expect(body.totalCostHuf).to.equal(15000);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"res.body.totalCostHuf eq 15000\", function () {",
+                  "  pm.expect(pm.response.json().totalCostHuf).to.eql(15000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{treatmentAppointmentId}}/treatments/{{treatmentId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Vaccination booster\",\n  \"costHuf\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "delete-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"removes treatment from appointment\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.treatments).to.be.an(\"array\");",
+                  "  const stillThere = body.treatments.some(function(t) {",
+                  "    return String(t.id) === String(pm.collectionVariables.get(\"treatmentId\"));",
+                  "  });",
+                  "  pm.expect(stillThere).to.equal(false);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{treatmentAppointmentId}}/treatments/{{treatmentId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "add-for-complete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "",
+                  "pm.test(\"adds a treatment so the visit can be closed\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.treatments).to.be.an(\"array\").and.not.empty;",
+                  "  pm.expect(body.totalCostHuf).to.be.at.least(8000);",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 201\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "pm.test(\"res.body.treatments isArray\", function () {",
+                  "  pm.expect(pm.response.json().treatments).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"res.body.totalCostHuf isNumber\", function () {",
+                  "  pm.expect(pm.response.json().totalCostHuf).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{completeAppointmentId}}/treatments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Closing exam\",\n  \"medication\": \"None\",\n  \"costHuf\": 8000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "complete-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"marks appointment done\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal(\"done\");",
+                  "  pm.expect(body.treatments).to.be.an(\"array\");",
+                  "  pm.expect(body.totalCostHuf).to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.status eq done\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"done\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{completeAppointmentId}}/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "add-forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(403);",
+                  "});",
+                  "",
+                  "pm.test(\"returns ErrorResponseDto\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 403\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"res.body.error.code isString\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"res.body.error.message isString\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/treatments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Unauthorized treatment\",\n  \"costHuf\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07-cleanup",
+      "item": [
+        {
+          "name": "delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function() {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"soft deletes to inactive\", function() {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal(\"inactive\");",
+                  "  pm.expect(body).to.include.keys(\"id\", \"ownerId\", \"name\", \"species\", \"createdAt\");",
+                  "});",
+                  "",
+                  "// Assertions",
+                  "pm.test(\"res.status eq 200\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"res.body.id isNumber\", function () {",
+                  "  pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"res.body.status eq inactive\", function () {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"inactive\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/animals/{{animalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string",
+      "description": "Versioned API root"
+    },
+    {
+      "key": "userEmail",
+      "value": "owner@example.com",
+      "type": "string",
+      "description": "Seed / register user email"
+    },
+    {
+      "key": "userPassword",
+      "value": "StrongPass123!",
+      "type": "string",
+      "description": "Seed / register user password"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com",
+      "type": "string",
+      "description": "Seeded admin email"
+    },
+    {
+      "key": "adminPassword",
+      "value": "AdminPass123!",
+      "type": "string",
+      "description": "Seeded admin password"
+    },
+    {
+      "key": "slotDate",
+      "value": "",
+      "type": "string",
+      "description": "Next weekday, filled by appointments/get-slots"
+    },
+    {
+      "key": "runEmail",
+      "value": "",
+      "type": "string",
+      "description": "Fresh owner email for this run, filled by auth/register"
+    },
+    {
+      "key": "startsAt",
+      "value": "",
+      "type": "string",
+      "description": "Free slot used by book, filled by appointments/get-slots"
+    },
+    {
+      "key": "rescheduleAt",
+      "value": "",
+      "type": "string",
+      "description": "Second free slot, filled by appointments/get-slots"
+    },
+    {
+      "key": "treatmentAppointmentId",
+      "value": "",
+      "type": "string",
+      "description": "Started visit for add/update/delete, filled by treatments/prepare"
+    },
+    {
+      "key": "completeAppointmentId",
+      "value": "",
+      "type": "string",
+      "description": "Started visit that complete closes, filled by treatments/prepare"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string",
+      "description": "Filled by login/register"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string",
+      "description": "Filled by login-admin"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string",
+      "description": "Filled by register/login"
+    },
+    {
+      "key": "animalId",
+      "value": "",
+      "type": "string",
+      "description": "Filled by animals/create"
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "string",
+      "description": "Filled by appointments/book"
+    },
+    {
+      "key": "treatmentId",
+      "value": "",
+      "type": "string",
+      "description": "Filled by treatments/add-admin"
+    }
+  ]
+}

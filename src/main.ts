@@ -84,7 +84,7 @@ async function bootstrap(): Promise<void> {
       appointmentRepository,
       mailer,
       logger,
-      ...(process.env.DEMO_FIXTURES === "true"
+      ...(process.env.DEMO === "true"
         ? { ensureDemoVisits: () => ensureDemoVisits(dataSource) }
         : {}),
     });
