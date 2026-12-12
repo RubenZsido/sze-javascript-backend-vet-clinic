@@ -1,8 +1,9 @@
 # Vet Clinic API
 
-## Indítás
+Sajnos csak a 8. feladatig jutottam idő hiányában. A 9. feladat csak részben van megvalósítva. A breeds végpontok még nincsenek implementálva.
 
-1. Másold az `.env.example` fájlt `.env` névre.
+## Indítás
+1. Másold az `.env.example` fájlt és nevezd át `.env` névre.
 2. `docker compose up -d`
 3. `npm install`
 4. `npm run dev`
