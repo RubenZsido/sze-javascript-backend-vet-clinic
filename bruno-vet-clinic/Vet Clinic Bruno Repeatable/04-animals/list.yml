@@ -1,0 +1,42 @@
+info:
+  name: list
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/animals"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns array of animals", function() {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+          if (body.length > 0) {
+            expect(body[0]).to.include.keys("id", "ownerId", "name", "species", "status");
+          }
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

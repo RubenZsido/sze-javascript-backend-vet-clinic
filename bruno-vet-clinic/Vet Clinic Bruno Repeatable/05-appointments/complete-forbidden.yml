@@ -1,0 +1,42 @@
+info:
+  name: complete-forbidden
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/appointments/{{appointmentId}}/complete"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function() {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+        test("returns ErrorResponseDto", function() {
+          const body = res.getBody();
+          expect(body.error.code).to.be.a("string").and.not.empty;
+          expect(body.error.message).to.be.a("string").and.not.empty;
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+    - expression: res.body.error.code
+      operator: isString
+    - expression: res.body.error.message
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

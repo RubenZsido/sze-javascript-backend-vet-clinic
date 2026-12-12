@@ -1,0 +1,53 @@
+name: dev
+variables:
+  - name: baseUrl
+    value: http://localhost:3000/api/v1
+    description: Versioned API root
+  - name: userEmail
+    value: owner@example.com
+    description: Seed / register user email
+  - name: userPassword
+    value: StrongPass123!
+    description: Seed / register user password
+  - name: adminEmail
+    value: admin@example.com
+    description: Seeded admin email
+  - name: adminPassword
+    value: AdminPass123!
+    description: Seeded admin password
+  - name: slotDate
+    value: 2026-12-14
+    description: Next weekday, filled by appointments/get-slots
+  - name: runEmail
+    value: owner-1797030686@example.com
+    description: Fresh owner email for this run, filled by auth/register
+  - name: startsAt
+    value: 2026-12-14T07:00:00.000Z
+    description: Free slot used by book, filled by appointments/get-slots
+  - name: rescheduleAt
+    value: 2026-12-14T07:30:00.000Z
+    description: Second free slot, filled by appointments/get-slots
+  - name: treatmentAppointmentId
+    value: "1"
+    description: Started visit for add/update/delete, filled by treatments/prepare
+  - name: completeAppointmentId
+    value: "8"
+    description: Started visit that complete closes, filled by treatments/prepare
+  - secret: true
+    name: userToken
+    description: Filled by login/register
+  - secret: true
+    name: adminToken
+    description: Filled by login-admin
+  - name: userId
+    value: "8"
+    description: Filled by register/login
+  - name: animalId
+    value: "6"
+    description: Filled by animals/create
+  - name: appointmentId
+    value: "7"
+    description: Filled by appointments/book
+  - name: treatmentId
+    value: "7"
+    description: Filled by treatments/add-admin

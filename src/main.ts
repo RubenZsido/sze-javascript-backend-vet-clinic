@@ -16,6 +16,7 @@ import { toErrorFields, type ILogger } from "./application/logger.js";
 import type { IMailer } from "./application/mailer.js";
 import type { IUserRepository } from "./application/user-repository.js";
 import { initializeDatabase } from "./infrastructure/database/data-source.js";
+import { ensureDemoVisits } from "./infrastructure/database/ensure-demo-visits.js";
 import { ensureSeedUsers } from "./infrastructure/database/ensure-seed-users.js";
 import { TypeOrmAnimalRepository } from "./infrastructure/database/typeorm-animal-repository.js";
 import { TypeOrmAppointmentRepository } from "./infrastructure/database/typeorm-appointment-repository.js";
@@ -31,6 +32,7 @@ export type AppDependencies = {
   appointmentRepository: IAppointmentRepository;
   mailer: IMailer;
   logger: ILogger;
+  ensureDemoVisits?: () => Promise<void>;
 };
 
 export function createApp(dependencies: AppDependencies): express.Express {
@@ -56,6 +58,9 @@ export function createApp(dependencies: AppDependencies): express.Express {
       bookedSlotReader: dependencies.bookedSlotReader,
       animalRepository: dependencies.animalRepository,
       appointmentRepository: dependencies.appointmentRepository,
+      ...(dependencies.ensureDemoVisits
+        ? { ensureDemoVisits: dependencies.ensureDemoVisits }
+        : {}),
     }),
   );
   app.use(errorHandler(dependencies.logger));
@@ -79,6 +84,9 @@ async function bootstrap(): Promise<void> {
       appointmentRepository,
       mailer,
       logger,
+      ...(process.env.DEMO_FIXTURES === "true"
+        ? { ensureDemoVisits: () => ensureDemoVisits(dataSource) }
+        : {}),
     });
     const port = Number(process.env.PORT ?? 3000);
     server.listen(port, () => {

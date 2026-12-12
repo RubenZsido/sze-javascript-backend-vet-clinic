@@ -1,0 +1,52 @@
+info:
+  name: add-for-complete
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/appointments/{{completeAppointmentId}}/treatments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "Closing exam",
+        "medication": "None",
+        "costHuf": 8000
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("adds a treatment so the visit can be closed", function() {
+          const body = res.getBody();
+          expect(body.treatments).to.be.an("array").and.not.empty;
+          expect(body.totalCostHuf).to.be.at.least(8000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.treatments
+      operator: isArray
+    - expression: res.body.totalCostHuf
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

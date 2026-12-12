@@ -1,0 +1,75 @@
+info:
+  name: get-slots
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/slots?date={{slotDate}}"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        function pad(n) {
+          return n < 10 ? "0" + n : String(n);
+        }
+
+        // Bruno's sandbox has no Intl. UTC date two days ahead is a safe future weekday.
+        const start = new Date(Date.now() + 48 * 60 * 60 * 1000);
+        for (let i = 0; i < 14; i++) {
+          const cursor = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
+          const day = cursor.getUTCDay();
+          if (day !== 0 && day !== 6) {
+            const date = cursor.getUTCFullYear() + "-" + pad(cursor.getUTCMonth() + 1) + "-" + pad(cursor.getUTCDate());
+            bru.setEnvVar("slotDate", date);
+            req.setUrl(bru.getEnvVar("baseUrl") + "/slots?date=" + date);
+            break;
+          }
+        }
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        const slots = body && body.data && body.data.slots;
+        if (Array.isArray(slots) && slots.length >= 2) {
+          bru.setEnvVar("startsAt", slots[0]);
+          bru.setEnvVar("rescheduleAt", slots[1]);
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        // Live API shape: { data: { date, slots } } (not bare SlotDto[])
+        test("returns wrapped slots payload", function() {
+          const body = res.getBody();
+          expect(body).to.have.key("data");
+          expect(body.data).to.include.keys("date", "slots");
+          expect(body.data.date).to.equal(bru.getEnvVar("slotDate"));
+          expect(body.data.slots).to.be.an("array");
+          body.data.slots.forEach(function(slot) {
+            expect(slot).to.be.a("string");
+          });
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.date
+      operator: eq
+      value: "{{slotDate}}"
+    - expression: res.body.data.slots
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,55 @@
+info:
+  name: prepare
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/appointments"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        const open = Array.isArray(body) ? body.filter(function(row) {
+          return row.status === "booked"
+            && new Date(row.startsAt).getTime() <= Date.now()
+            && Array.isArray(row.treatments)
+            && row.treatments.length === 0;
+        }) : [];
+        if (open[0] && open[0].id != null) {
+          bru.setEnvVar("treatmentAppointmentId", String(open[0].id));
+        }
+        if (open[1] && open[1].id != null) {
+          bru.setEnvVar("completeAppointmentId", String(open[1].id));
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("finds two started visits", function() {
+          expect(bru.getEnvVar("treatmentAppointmentId")).to.be.a("string").and.not.empty;
+          expect(bru.getEnvVar("completeAppointmentId")).to.be.a("string").and.not.empty;
+          expect(bru.getEnvVar("treatmentAppointmentId")).to.not.equal(bru.getEnvVar("completeAppointmentId"));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

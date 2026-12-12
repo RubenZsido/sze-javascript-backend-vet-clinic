@@ -1,0 +1,50 @@
+info:
+  name: list-dogs
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/breeds?species=dog&q=lab"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: species
+      value: dog
+      type: query
+    - name: q
+      value: lab
+      type: query
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns BreedDto array", function() {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+          if (body.length > 0) {
+            expect(body[0]).to.have.key("name");
+            expect(body[0].name).to.be.a("string").and.not.empty;
+          }
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

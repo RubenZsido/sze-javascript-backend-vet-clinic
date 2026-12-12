@@ -45,7 +45,7 @@ runtime:
       value: Updated Owner
     - expression: res.body.phone
       operator: eq
-      value: "+36309876543"
+      value: +36309876543
     - expression: res.body.email
       operator: isString
     - expression: res.body.id

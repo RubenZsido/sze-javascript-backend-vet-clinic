@@ -1,0 +1,46 @@
+info:
+  name: list-invalid-species
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/breeds?species=dragon"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: species
+      value: dragon
+      type: query
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 400 or 422", function() {
+          expect([400, 422]).to.include(res.getStatus());
+        });
+
+        test("returns ErrorResponseDto", function() {
+          const body = res.getBody();
+          expect(body.error.code).to.be.a("string").and.not.empty;
+          expect(body.error.message).to.be.a("string").and.not.empty;
+        });
+  assertions:
+    - expression: res.status
+      operator: in
+      value: "[400, 422]"
+    - expression: res.body.error.code
+      operator: isString
+    - expression: res.body.error.message
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

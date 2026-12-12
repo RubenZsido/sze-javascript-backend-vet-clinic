@@ -12,12 +12,14 @@ export type AppointmentsRouterDeps = {
   bookedSlotReader: IBookedSlotReader;
   animalRepository: IAnimalRepository;
   appointmentRepository: IAppointmentRepository;
+  ensureDemoVisits?: () => Promise<void>;
 };
 
 export function createAppointmentsRouter(deps: AppointmentsRouterDeps): Router {
   const controller = new AppointmentsController(
     new GetAppointmentSlots(deps.bookedSlotReader),
     new AppointmentService(deps.appointmentRepository, deps.animalRepository),
+    deps.ensureDemoVisits,
   );
   const router = Router();
 
