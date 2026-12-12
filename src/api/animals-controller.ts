@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 
 import type { AnimalService } from "../application/animal-service.js";
-import { authOf, idOf, sendJson } from "./middleware.js";
+import { authOf, idOf, sendJson, sendNoContent } from "./middleware.js";
 
 export class AnimalsController {
   public constructor(private readonly animals: AnimalService) {}
@@ -33,12 +33,7 @@ export class AnimalsController {
   };
 
   public remove: RequestHandler = async (request, response, next) => {
-    try {
-      const auth = authOf(request);
-      await this.animals.remove(auth, idOf(request));
-      response.status(204).end();
-    } catch (error) {
-      next(error);
-    }
+    const auth = authOf(request);
+    await sendNoContent(response, next, () => this.animals.remove(auth, idOf(request)));
   };
 }

@@ -8,7 +8,6 @@ export class AppointmentsController {
   public constructor(
     private readonly getSlots: GetAppointmentSlots,
     private readonly appointments: AppointmentService,
-    // Tops up started visits so Bruno can record treatments on every run.
     private readonly ensureDemoVisits?: () => Promise<void>,
   ) {}
 
@@ -21,7 +20,6 @@ export class AppointmentsController {
   public list: RequestHandler = async (request, response, next) => {
     const auth = authOf(request);
     await sendJson(response, next, 200, async () => {
-      // Only the admin list refreshes fixture visits. A user list stays a plain query.
       if (auth.role === "admin" && this.ensureDemoVisits) {
         await this.ensureDemoVisits();
       }

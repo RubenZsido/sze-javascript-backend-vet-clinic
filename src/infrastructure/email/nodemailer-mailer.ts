@@ -33,7 +33,6 @@ export class NodemailerMailer implements IMailer {
     });
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
-      // Ethereal preview only. The SMTP password is never logged.
       this.logger.info("Welcome email preview.", { previewUrl });
     }
   }
@@ -59,7 +58,6 @@ export async function createNodemailerMailer(logger: ILogger): Promise<Nodemaile
 
   // Ethereal fallback: no real mailbox when SMTP_HOST is empty.
   const account = await nodemailer.createTestAccount();
-  // Test inbox user only. account.pass must stay out of the log.
   logger.info("Ethereal test inbox.", { user: account.user });
   const transporter = nodemailer.createTransport({
     host: account.smtp.host,

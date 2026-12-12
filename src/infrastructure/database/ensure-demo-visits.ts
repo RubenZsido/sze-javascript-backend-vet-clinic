@@ -11,12 +11,7 @@ const ADMIN_EMAIL = "admin@example.com";
 const FIXTURE_ANIMAL = "Fixture Patient";
 const OPEN_VISITS = 2;
 
-/**
- * Keeps two booked visits that have already started and have no treatments.
- * Booking only accepts a future slot, and treatments only attach after the
- * visit has started, so the Bruno treatment requests need these rows.
- * Completing one visit consumes it; the next admin appointment list fills it back.
- */
+/** Demo/DEMO=true: keeps started booked visits without treatments for Bruno flows. */
 export async function ensureDemoVisits(dataSource: DataSource): Promise<void> {
   const admin = await dataSource.getRepository(UserEntity).findOne({
     where: { email: ADMIN_EMAIL },

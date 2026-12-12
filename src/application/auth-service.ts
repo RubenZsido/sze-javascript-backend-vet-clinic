@@ -41,8 +41,6 @@ export class AuthService {
     try {
       await this.mailer.sendWelcome({ to: user.email, name: user.name });
     } catch (error: unknown) {
-      // Mail failure must not fail registration.
-      // Message only. The error object can carry SMTP auth or the request body.
       const message = error instanceof Error ? error.message : "Unknown error";
       this.logger.error("Welcome email failed.", { message });
     }

@@ -27,6 +27,19 @@ export async function sendJson(
   }
 }
 
+export async function sendNoContent(
+  response: Response,
+  next: NextFunction,
+  action: () => Promise<void>,
+): Promise<void> {
+  try {
+    await action();
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
 /** Require valid Bearer JWT; attach request.auth. */
 export const authMiddleware: RequestHandler = (request, _response, next) => {
   try {
