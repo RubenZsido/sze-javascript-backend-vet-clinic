@@ -48,7 +48,17 @@ Mailtraphez ugyanazokat az SMTP változókat töltsd ki a sandboxból.
 ## Fő erőforrás (animals)
 
 CRUD végpontok: `GET/POST /api/v1/animals`, `GET/PATCH/DELETE /api/v1/animals/:id` (JWT kötelező).
-A válasz mindig `AnimalDto` (mapper), sosem az entitás. A törlés logikai (`status: inactive`).
+A válasz `AnimalDto` (mapper), kivéve a törlést: `DELETE` → `204 No Content`, a logikai törlés (`inactive`) `GET`-tel ellenőrizhető.
+
+## Prototípus vs terv
+
+A tervi rendszerdiagram Resendet említ, mert ezzel terveztem megcsinálni, mivel ezt már használtam a múltban. 
+
+Végül mégis a prototípus Nodemailerrel SMTP-n (Ethereal/Mailtrap) küld üdvözlő levelet.
+
+Az állat törlése a specifikációban 204-et ad vissza test nélkül, ez változott a korábbi 200 as státuszkód és minden mezőt tartalmazó DTO vázlatról.
+
+A 9. feladathoz tervezett Redis lista-cache és a `/api/v1/breeds` külső API hívás jelenleg hiányzik. (a README elején is jelezve).
 
 ## Megjegyzés
 
