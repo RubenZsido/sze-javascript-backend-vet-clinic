@@ -1,26 +1,16 @@
 import { Router } from "express";
 
-import { AppointmentService } from "../application/appointment-service.js";
-import type { IAnimalRepository } from "../application/animal-repository.js";
-import type { IAppointmentRepository } from "../application/appointment-repository.js";
-import type { IBookedSlotReader } from "../application/booked-slot-reader.js";
-import { GetAppointmentSlots } from "../application/get-appointment-slots.js";
+import type { AppointmentService } from "../application/appointment-service.js";
+import type { GetAppointmentSlots } from "../application/get-appointment-slots.js";
 import { AppointmentsController } from "./appointments-controller.js";
 import { authMiddleware, requireAdmin } from "./middleware.js";
 
-export type AppointmentsRouterDeps = {
-  bookedSlotReader: IBookedSlotReader;
-  animalRepository: IAnimalRepository;
-  appointmentRepository: IAppointmentRepository;
-  ensureDemoVisits?: () => Promise<void>;
-};
-
-export function createAppointmentsRouter(deps: AppointmentsRouterDeps): Router {
-  const controller = new AppointmentsController(
-    new GetAppointmentSlots(deps.bookedSlotReader),
-    new AppointmentService(deps.appointmentRepository, deps.animalRepository),
-    deps.ensureDemoVisits,
-  );
+export function createAppointmentsRouter(
+  slots: GetAppointmentSlots,
+  appointmentService: AppointmentService,
+  ensureDemoVisits?: () => Promise<void>,
+): Router {
+  const controller = new AppointmentsController(slots, appointmentService, ensureDemoVisits);
   const router = Router();
 
   router.get("/api/v1/slots", controller.listSlots);
