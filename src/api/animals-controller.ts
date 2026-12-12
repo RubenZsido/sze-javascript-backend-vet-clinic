@@ -33,9 +33,12 @@ export class AnimalsController {
   };
 
   public remove: RequestHandler = async (request, response, next) => {
-    const auth = authOf(request);
-    await sendJson(response, next, 200, () =>
-      this.animals.remove(auth, idOf(request)),
-    );
+    try {
+      const auth = authOf(request);
+      await this.animals.remove(auth, idOf(request));
+      response.status(204).end();
+    } catch (error) {
+      next(error);
+    }
   };
 }

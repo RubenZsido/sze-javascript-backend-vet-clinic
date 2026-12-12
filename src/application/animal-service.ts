@@ -64,15 +64,13 @@ export class AnimalService {
     return toAnimalDto(updated);
   }
 
-  // Soft delete -> inactive; Bruno expects AnimalDto back.
-  public async remove(actor: Actor, id: number): Promise<AnimalDto> {
+  public async remove(actor: Actor, id: number): Promise<void> {
     await this.requireAccessible(actor, id);
     const updated = await this.animals.update(id, { status: "inactive" });
     if (!updated) {
       throw new NotFoundError("Animal");
     }
     await this.cancelOpenBookings(updated);
-    return toAnimalDto(updated);
   }
 
   /** Booked visits with no treatments are cancelled when the animal is no longer active. */

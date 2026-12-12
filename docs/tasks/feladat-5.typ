@@ -110,14 +110,15 @@ Minden hibás válasz egységes JSON-formátumot használ:
   [PATCH], [/animals/:id], [user: alapadatok, admin: jegyzet és státusz],
   [user, admin], [200], [400, 401, 403, 404, 422],
   [DELETE], [/animals/:id], [állat logikai törlése (inactive státusz)],
-  [user, admin], [200], [401, 403, 404, 409],
+  [user, admin], [204], [401, 403, 404, 409],
 )
 
 *Megjegyzés:* az `animals` erőforráshoz a feladat által kért teljes CRUD
 tartozik: lista (`GET /animals`), egy elem lekérése (`GET /animals/:id`),
 létrehozás (`POST /animals`), módosítás (`PATCH /animals/:id`) és törlés
 (`DELETE /animals/:id`). A törlés logikai, ezért az állat `inactive` státuszú
-lesz, az orvosi előzmények pedig megmaradnak.
+lesz, az orvosi előzmények pedig megmaradnak. Siker esetén a válasz
+`204 No Content` (nincs JSON test); az állapot `GET /animals/:id`-del ellenőrizhető.
 
 ==== Appointment végpontok
 

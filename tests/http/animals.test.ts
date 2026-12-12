@@ -159,7 +159,7 @@ describe("Animals CRUD /api/v1/animals", () => {
     expect(response.body.breed).toBe("Golden Retriever");
   });
 
-  it("soft-deletes an animal to inactive with 200", async () => {
+  it("soft-deletes an animal to inactive with 204", async () => {
     const created = await request(app)
       .post("/api/v1/animals")
       .set(auth())
@@ -169,8 +169,14 @@ describe("Animals CRUD /api/v1/animals", () => {
       .delete(`/api/v1/animals/${created.body.id}`)
       .set(auth());
 
-    expect(response.status).toBe(200);
-    expect(response.body.status).toBe("inactive");
-    expect(response.body.id).toBe(created.body.id);
+    expect(response.status).toBe(204);
+    expect(response.text).toBe("");
+
+    const loaded = await request(app)
+      .get(`/api/v1/animals/${created.body.id}`)
+      .set(auth());
+    expect(loaded.status).toBe(200);
+    expect(loaded.body.status).toBe("inactive");
+    expect(loaded.body.id).toBe(created.body.id);
   });
 });
