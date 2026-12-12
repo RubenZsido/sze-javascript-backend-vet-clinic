@@ -211,3 +211,37 @@ validálja, a service ellenőrzi a jelszót és JWT tokent ad ki.
   [*DTO*], [*Mezők*], [*Használat*],
   [ErrorResponseDto], [error.code, error.message], [minden hibás válasz],
 )
+
+=== Mapperek
+
+A `src/communication/mappers/` mappában találhatók. A repository `*Record`
+típusokat alakítják API DTO-kká (dátumok ISO stringre).
+
+#table(
+  columns: 4,
+  [*Fájl / függvény*], [*Bemenet*], [*Kimenet*], [*Mezők / logika*],
+  [`animal.mapper.ts` \ `toAnimalDto`],
+  [AnimalRecord],
+  [AnimalDto],
+  [id, ownerId, name, species, breed, birthDate, notes, status; createdAt → ISO string],
+  [`animal.mapper.ts` \ `toAnimalDtoList`],
+  [AnimalRecord\[\]],
+  [AnimalDto\[\]],
+  [`toAnimalDto` minden elemre],
+  [`user.mapper.ts` \ `toUserDto`],
+  [UserRecord],
+  [UserDto],
+  [id, email, name, phone, role; createdAt → ISO string],
+  [`user.mapper.ts` \ `toAuthResponseDto`],
+  [accessToken + UserRecord],
+  [AuthResponseDto],
+  [accessToken; user = `toUserDto(user)`],
+  [`appointment.mapper.ts` \ `toAppointmentDto`],
+  [AppointmentRecord],
+  [AppointmentDto],
+  [id, animalId, startsAt, reason, status, createdAt; treatments → TreatmentDto\[\] (id sorrend); totalCostHuf = kezelések costHuf összege],
+  [`appointment-slots.mapper.ts` \ `toAppointmentSlotsDto`],
+  [date: string + Date\[\] slotok],
+  [AppointmentSlotsDto],
+  [date; slots: minden slot → ISO string],
+)
